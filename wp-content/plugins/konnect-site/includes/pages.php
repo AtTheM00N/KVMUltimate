@@ -7,11 +7,11 @@ function kvm_studio_image_block($name, $alt, $class = '') {
 }
 function kvm_page_content($slug) {
     if ($slug === 'home') return kvm_studio_pattern();
-    if ($slug === 'work') return kvm_intro('Selected work', 'Selected work', '') . '<!-- wp:konnect/projects {"filters":true} /-->' . kvm_cta();
-    if ($slug === 'services') return kvm_intro('Four connected disciplines', 'What we do', '') . '<!-- wp:konnect/services /-->' . kvm_cta();
+    if ($slug === 'work') return kvm_intro('Selected work', 'Selected work', '') . '<!-- wp:konnect/projects {"filters":true} /-->' . kvm_client_results_block() . kvm_cta();
+    if ($slug === 'services') return kvm_intro('Services', 'What we do', '') . '<!-- wp:konnect/services /-->' . kvm_cta();
     if ($slug === 'about') return kvm_intro('Konnect Vision Media', 'One connected studio', 'A creative partner for Indian businesses and teams with something to put into the world.') .
         kvm_studio_image_block('studio', 'One studio: original Konnect typography artwork', 'about-studio') .
-        kvm_paragraph('Good work happens when the right ideas come together. We connect social media marketing, graphic design, SEO and lead generation around the people you want to reach.', 'about-intro') .
+        kvm_paragraph('We bring brand, marketing and technology into the same conversation. That helps us follow the journey from how people first hear about a business to what happens after they get in touch.', 'about-intro') .
         kvm_html('<div class="about-principles"><section><h2>Understand first.</h2><p>Your audience, business and brief give the work its direction. We start with questions.</p></section><section><h2>Make it count.</h2><p>Every word, image and interaction should help the idea communicate.</p></section><section><h2>Think together.</h2><p>Brand, content and campaigns become stronger when they share a clear point of view.</p></section><section><h2>Keep learning.</h2><p>Feedback is part of the process. We use it to shape the next step.</p></section></div>') . kvm_cta();
     if ($slug === 'contact') return kvm_intro('Bring us your brief', 'Make contact', 'Tell us what you have in mind.') .
         kvm_group(kvm_group(kvm_studio_image_block('contact', 'Hello: original Konnect typography artwork') . kvm_heading('Let’s make<br>a connection.') . kvm_paragraph('Share the essentials and we’ll use them to start a conversation about your project.') . '<!-- wp:konnect/business-contact /-->', 'contact-copy') . '<!-- wp:konnect/enquiry /-->', 'contact-layout');

@@ -31,23 +31,24 @@
     return e('section', useBlockProps({ className: 'kvm-editor-chapter' }),
       e(InspectorControls, {},
         e(PanelBody, { title: 'Chapter content' },
-          ...['heading', 'copy', ...(['intro','work','studio'].includes(a.chapter) ? ['linkText', 'linkUrl'] : [])].map(key => e(key === 'copy' ? TextareaControl : TextControl, {
+          ...['heading', 'copy', ...(['work','studio'].includes(a.chapter) ? ['linkText', 'linkUrl'] : [])].map(key => e(key === 'copy' ? TextareaControl : TextControl, {
             key, label: ({ label: 'Chapter label', heading: 'Heading', copy: 'Description', linkText: 'Link text', linkUrl: 'Link URL' })[key],
             value: a[key] ?? defaults[key], onChange: value => setAttributes({ [key]: value })
           }))),
-        e(PanelBody, { title: 'Fallback images', initialOpen: false }, mediaControl('posterId', 'Choose desktop poster'), mediaControl('mobilePosterId', 'Choose mobile poster')),
+        ['intro', 'work', 'process', 'studio'].includes(a.chapter) && e(PanelBody, { title: 'Chapter artwork', initialOpen: false }, mediaControl('posterId', 'Choose desktop artwork'), mediaControl('mobilePosterId', 'Choose mobile artwork')),
         a.chapter === 'work' && e(PanelBody, { title: 'Featured projects' },
           e('p', {}, 'Select up to two projects. Leave both on automatic to use portfolio order. Public visibility rules still apply.'),
           [0, 1].map(index => e(SelectControl, { key: index, label: `Project ${index + 1}`, value: a.projectIds[index] || 0,
             options: [{ label: 'Automatic', value: 0 }, ...(projects || []).map(p => ({ label: p.title.raw || p.title.rendered, value: p.id }))],
             onChange: value => { const ids = [...a.projectIds]; ids[index] = Number(value); setAttributes({ projectIds: ids }); }
           }))),
-        a.chapter === 'services' && ['Social media marketing', 'Graphic design', 'SEO', 'Lead generation'].map((title, i) => e(PanelBody, { key: title, title, initialOpen: false },
+        a.chapter === 'services' && Object.entries(window.kvmServiceSlots).map(([i, title]) => e(PanelBody, { key: title, title, initialOpen: false },
           ...['heading', 'copy'].map(key => e(TextareaControl, { key, label: key, value: a.serviceCopy[`${i}_${key}`] || '', help: 'Blank uses the original studio copy.',
             onChange: value => { const serviceCopy = { ...a.serviceCopy }; if (value.trim()) serviceCopy[`${i}_${key}`] = value; else delete serviceCopy[`${i}_${key}`]; setAttributes({ serviceCopy }); }
           })) ))),
       e('img', { src: poster?.source_url || `${config.assetBase}${a.chapter === 'services' ? 'social' : a.chapter}.webp`, alt: '' }),
-      e('div', {}, e('h2', {}, a.heading ?? defaults.heading), e('p', {}, a.copy ?? defaults.copy), e('span', {}, `${a.linkText ?? defaults.linkText} `))
+      e('div', {}, e('h2', {}, a.heading ?? defaults.heading), e('p', {}, a.copy ?? defaults.copy),
+        ['intro', 'work', 'studio'].includes(a.chapter) && e('span', {}, a.chapter === 'intro' ? 'Book a call' : a.linkText ?? defaults.linkText))
     );
   }
   wp.blocks.registerBlockType('konnect/story-chapter', {

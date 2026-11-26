@@ -5,7 +5,7 @@
   const menu = document.querySelector('.site-menu');
   const closeMenu = () => { if (menu?.open) menu.close(); };
   toggle?.addEventListener('click', () => {
-    if (!menu) return;
+    if (typeof menu?.showModal !== 'function') return;
     if (menu.open) { closeMenu(); return; }
     menu.showModal(); toggle.setAttribute('aria-expanded', 'true'); document.body.classList.add('menu-open');
     menu.querySelector('.menu-close')?.focus();
@@ -16,68 +16,6 @@
   });
   menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
   if (toggle && typeof menu?.showModal === 'function') document.documentElement.classList.add('menu-ready');
-
-  for (const serviceMenu of document.querySelectorAll('.services-menu')) {
-    const list = serviceMenu.querySelector('.services-menu-list');
-    const choices = [...list.querySelectorAll('.services-menu-choice')];
-    const panels = choices.map(choice => serviceMenu.querySelector(choice.hash));
-    if (!choices.length || panels.some(panel => !panel)) continue;
-
-    list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', 'Choose a service');
-    list.setAttribute('aria-orientation', 'vertical');
-
-    function selectService(choice, updateAddress = false) {
-      choices.forEach((option, index) => {
-        const selected = option === choice;
-        option.setAttribute('aria-selected', String(selected));
-        option.tabIndex = selected ? 0 : -1;
-        panels[index].hidden = !selected;
-      });
-      if (updateAddress && location.hash !== choice.hash) {
-        history.replaceState(history.state, '', choice.hash);
-      }
-    }
-
-    const choiceFromHash = () => choices.find(choice => choice.hash === location.hash);
-    choices.forEach((choice, index) => {
-      const panel = panels[index];
-      choice.setAttribute('role', 'tab');
-      choice.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', choice.id);
-      panel.tabIndex = 0;
-
-      choice.addEventListener('click', event => {
-        if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        event.preventDefault();
-        selectService(choice, true);
-      });
-
-      choice.addEventListener('keydown', event => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        let next;
-        switch (event.key) {
-          case 'ArrowUp': next = choices[(index - 1 + choices.length) % choices.length]; break;
-          case 'ArrowDown': next = choices[(index + 1) % choices.length]; break;
-          case 'Home': next = choices[0]; break;
-          case 'End': next = choices.at(-1); break;
-          case ' ': next = choice; break;
-          default: return;
-        }
-        event.preventDefault();
-        selectService(next, true);
-        next.focus();
-      });
-    });
-
-    selectService(choiceFromHash() ?? choices[0]);
-    serviceMenu.classList.add('is-interactive');
-    window.addEventListener('hashchange', () => {
-      const choice = choiceFromHash();
-      if (choice || !location.hash) selectService(choice ?? choices[0]);
-    });
-  }
 
   let consent = null;
   try { consent = JSON.parse(localStorage.getItem('kvm-consent-v1')); } catch {}
@@ -122,9 +60,7 @@
     try { if (Object.keys(values).length) sessionStorage.setItem('kvm-attribution', JSON.stringify(values)); } catch {}
   }
   optionalIntegrations(); captureAttribution();
-  const interest = new URLSearchParams(location.search).get('interest');
   document.querySelectorAll('[data-enquiry]').forEach(form => {
-    if (interest && [...form.elements.service.options].some(option => option.value === interest)) form.elements.service.value = interest;
     form.addEventListener('submit', async event => {
       if (!window.fetch || !config.endpoint) return;
       event.preventDefault();
@@ -133,7 +69,8 @@
       form.querySelectorAll('.field-error').forEach(node => node.textContent = '');
       form.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
       form.querySelector('.form-errors')?.remove();
-      button.disabled = true; form.setAttribute('aria-busy', 'true'); status.textContent = 'Sending your enquiry…';
+      button.disabled = true; form.setAttribute('aria-busy', 'true');
+      status.textContent = form.elements.request_kind?.value === 'call' ? 'Sending your call request…' : 'Sending your enquiry…';
       try {
         if (consent?.analytics) { try { form.elements.attribution.value = sessionStorage.getItem('kvm-attribution') || ''; } catch {} }
         else form.elements.attribution.value = '';

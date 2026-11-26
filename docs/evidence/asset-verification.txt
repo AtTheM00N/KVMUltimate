@@ -1,3 +1,4 @@
-PASS 2D artwork hashes, dimensions and budget (44863 bytes)
+PASS 2D artwork hashes, dimensions and budget (236550 bytes)
 PASS Self-hosted fonts and Gutenberg typography agree
-PASS Supporting Vite bundle: no WebGL, model or decoder; 47142 bytes combined gzip
+PASS Approved card motion and static fallback build entries verified (66070 bytes combined gzip)
+PASS Approved hero, logo, native cursor and booking links are built and self-hosted

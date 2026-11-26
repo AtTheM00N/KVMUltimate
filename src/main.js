@@ -6,9 +6,10 @@ document.documentElement.classList.add('motion-ready');
 const story = document.querySelector('[data-studio]');
 const media = gsap.matchMedia();
 media.add('(prefers-reduced-motion: no-preference)', () => {
-  document.querySelectorAll('[data-reveal], .page-intro, .studio-still, .about-principles section').forEach(element => {
-    gsap.from(element, { y: 22, opacity: .65, duration: .55, ease: 'power2.out', clearProps: 'all',
-      scrollTrigger: { trigger: element, start: 'top 93%', once: true } });
+  if (navigator.connection?.saveData) return;
+  document.querySelectorAll('.studio-story .chapter-lead').forEach(element => {
+    gsap.from(element, { y: 16, opacity: .75, duration: .55, ease: 'power2.out', clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: element, start: 'top 92%', once: true } });
   });
 });
 if (story) {

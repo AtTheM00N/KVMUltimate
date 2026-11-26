@@ -3,9 +3,11 @@ if (!defined('ABSPATH')) exit;
 add_action('admin_menu', function () {
     add_options_page('Konnect settings', 'Konnect', 'manage_options', 'konnect', function () {
         if (!current_user_can('manage_options')) return;
-        echo '<div class="wrap"><h1>Konnect settings</h1><p>Tracking and publisher ads are disabled in local/development environments. Configure authenticated email through your host or an SMTP plugin before launch.</p><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>Konnect settings</h1>';
+        settings_errors();
+        echo '<p>Tracking and publisher ads are disabled in local/development environments. Configure authenticated email through your host or an SMTP plugin before launch.</p><form method="post" action="options.php">';
         settings_fields('kvm_settings');
-        foreach (['notification_email' => 'Enquiry notification email', 'public_email' => 'Public business email', 'gtm_id' => 'Google Tag Manager ID (GTM-XXXX)', 'ads_client' => 'AdSense publisher ID (ca-pub-...)', 'ads_services' => 'Services ad slot ID', 'ads_project' => 'Project ad slot ID'] as $key => $label) {
+        foreach (['booking_url' => 'Call scheduling URL (HTTPS)', 'notification_email' => 'Enquiry notification email', 'public_email' => 'Public business email', 'gtm_id' => 'Google Tag Manager ID (GTM-XXXX)', 'ads_client' => 'AdSense publisher ID (ca-pub-...)', 'ads_services' => 'Services ad slot ID', 'ads_project' => 'Project ad slot ID'] as $key => $label) {
             echo '<p><label>' . esc_html($label) . '<br><input class="regular-text" name="kvm_' . esc_attr($key) . '" value="' . esc_attr(get_option('kvm_' . $key, '')) . '"></label></p>';
         }
         echo '<p><label><input type="checkbox" name="kvm_integrations_ready" value="1" ' . checked(get_option('kvm_integrations_ready'), '1', false) . '> Final privacy notice, consent configuration and account setup have been reviewed for launch</label></p>';
@@ -13,6 +15,7 @@ add_action('admin_menu', function () {
     });
 });
 add_action('admin_init', function () {
+    register_setting('kvm_settings', 'kvm_booking_url', ['type' => 'string', 'sanitize_callback' => 'kvm_sanitize_booking_url']);
     foreach (['notification_email', 'public_email', 'gtm_id', 'ads_client', 'ads_services', 'ads_project', 'integrations_ready'] as $key) {
         register_setting('kvm_settings', 'kvm_' . $key, ['type' => 'string', 'sanitize_callback' => str_contains($key, 'email') ? 'sanitize_email' : 'sanitize_text_field']);
     }

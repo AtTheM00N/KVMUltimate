@@ -28,7 +28,7 @@
         {
           "slug": "action",
           "name": "Action red",
-          "color": "#d5103c"
+          "color": "#c40e34"
         },
         {
           "slug": "paper",
@@ -43,7 +43,7 @@
         {
           "slug": "deep-red",
           "name": "Deep red",
-          "color": "#a40c2e"
+          "color": "#850b28"
         },
         {
           "slug": "soft-grey",
@@ -200,6 +200,13 @@
     }
   },
   "customTemplates": [
+    {
+      "name": "service-detail",
+      "title": "Service detail",
+      "postTypes": [
+        "page"
+      ]
+    },
     {
       "name": "campaign",
       "title": "Campaign landing page",

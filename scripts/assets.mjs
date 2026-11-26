@@ -16,8 +16,6 @@ for (const name of ['page-transitions.css', 'page-transitions.js']) await copyFi
 
 for (const name of ['clash-grotesk','general-sans']) await copyFile(`design-source/fonts/${name}.woff2`,`${root}/fonts/${name}.woff2`);
 
-await copyFile('src/brutalist-pointer.js',`${root}/brutalist-pointer.js`);
-await copyFile('src/brutalist-pointer.css',`${root}/brutalist-pointer.css`);
 await writeFile(`${root}/palette.css`, `:root {
   --kvm-black: ${palette.black};
   --kvm-white: ${palette.white};

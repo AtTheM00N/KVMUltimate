@@ -22,16 +22,34 @@ for(const name of ['bespoke-stencil','clash-grotesk','general-sans'])assert.ok((
 pass('Self-hosted fonts and Gutenberg typography agree');
 const build=JSON.parse(await readFile(`${base}/dist/.vite/manifest.json`,'utf8'));
 assert.ok(build['src/main.js'].dynamicImports.includes('src/scroll.js'));
-assert.ok(build['src/pocket-motion.js']?.isEntry,'Homepage GSAP slideshow entry exists');
-assert.ok(build['src/pocket-motion.js'].dynamicImports.includes('src/flex-carousel.js'),'Flex Carousel renderer loads on demand');
+assert.ok(build['src/pocket-motion.js'].isEntry, 'Approved home motion entry exists');
+assert.ok(build['src/pocket-motion.js'].dynamicImports.includes('src/flex-carousel.js'), 'Approved Flex Carousel loads on demand');
 let total=0;
 for(const entry of Object.values(build)){
  const bytes=await readFile(`${base}/dist/${entry.file}`); total+=gzipSync(bytes).length;
  assert.ok(!/WebGLRenderer|GLTFLoader|KTX2Loader|three\/addons|studio\.glb|\.wasm/.test(bytes.toString()));
 }
-// Includes the React Bits liquid carousel renderer.
 assert.ok(total<80000);
 assert.ok(!manifest.files.some(({file})=>/\.glb$|\.ktx2$|shots\.json/.test(file)));
-pass(`Vite bundles: isolated Flex Carousel renderer, no Three.js models or decoders; ${total} bytes combined gzip`);
+pass(`Approved card motion and static fallback build entries verified (${total} bytes combined gzip)`);
+const logo = await readFile(`${base}/konnect-logo.webp`);
+assert.equal((await sharp(logo).metadata()).width, 144);
+assert.ok(logo.length < 16000);
+const pocket = `${base}/pocket`;
+const document = await readFile(`${pocket}/document.html`, 'utf8');
+assert.match(document, /grail\/index-qyEp212_\.js/);
+assert.match(document, /KONNECT_CHROME/);
+assert.match(document, /KONNECT_TESTIMONIALS/);
+const packagePath = `${pocket}/landing-pages/aura-2026-10-20-assets/pocket`;
+const pack = JSON.parse((await readFile(`${packagePath}/package.js`, 'utf8')).replace(/^export default /, '').replace(/;\s*$/, ''));
+assert.doesNotMatch(pack.css, /cursor\s*:\s*none\b/);
+for (const pathname of new Set(Object.values(pack.modules))) {
+  assert.match(pathname, /^\/wp-content\/themes\/konnect\/assets\//, 'Approved module is local');
+  assert.ok((await readFile(pathname.slice(1))).byteLength > 0);
+}
+const content = await readFile(`${packagePath}/modules/pocket-content.js`, 'utf8');
+assert.match(content, /konnectLinks\?\.booking/);
+assert.match(content, /konnectLinks\?\.serviceCards/);
+pass('Approved hero, logo, native cursor and booking links are built and self-hosted');
 await mkdir('artifacts',{recursive:true});
 await writeFile('artifacts/asset-verification.txt',report.join('\n')+'\n');

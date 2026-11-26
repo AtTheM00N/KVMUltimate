@@ -8,9 +8,19 @@
       name === 'projects' && e(wp.blockEditor.InspectorControls, {}, e(wp.components.PanelBody, { title: 'Project display' },
         e(wp.components.RangeControl, { label: 'Maximum projects (0 = all)', value: attributes.limit, min: 0, max: 12, onChange: limit => setAttributes({ limit }) }),
         e(wp.components.ToggleControl, { label: 'Show service filters', checked: attributes.filters, onChange: filters => setAttributes({ filters }) }))),
-      name === 'services' && e(wp.blockEditor.InspectorControls, {}, ['Social media marketing', 'Graphic design', 'SEO', 'Lead generation'].map((title, index) => e(wp.components.PanelBody, { title, key: title, initialOpen: false }, ['heading', 'description', 'deliverables'].map(key => e(wp.components.TextareaControl, { key, label: key, help: 'Leave blank to use the default copy.', value: attributes.serviceCopy[`${index}_${key}`] || '', onChange: value => setAttributes({ serviceCopy: { ...attributes.serviceCopy, [`${index}_${key}`]: value } }) }))))),
+      name === 'services' && e(wp.blockEditor.InspectorControls, {}, Object.entries(window.kvmServiceSlots).map(([index, title]) => e(wp.components.PanelBody, { title, key: title, initialOpen: false }, ['heading', 'description', 'deliverables'].map(key => e(wp.components.TextareaControl, { key, label: key, help: 'Leave blank to use the default copy.', value: attributes.serviceCopy[`${index}_${key}`] || '', onChange: value => setAttributes({ serviceCopy: { ...attributes.serviceCopy, [`${index}_${key}`]: value } }) }))))),
       e(wp.serverSideRender, { block: `konnect/${name}`, attributes })), save: () => null
   }));
+  wp.blocks.registerBlockType('konnect/service-page-end', {
+    apiVersion: 3,
+    title: 'Related work and booking',
+    category: 'widgets',
+    attributes: { service: { type: 'string' } },
+    supports: { html: false, inserter: false },
+    edit: ({ attributes }) => e('div', wp.blockEditor.useBlockProps(),
+      e(wp.serverSideRender, { block: 'konnect/service-page-end', attributes })),
+    save: () => null,
+  });
   function ProjectFields() {
     const [meta, setMeta] = wp.coreData.useEntityProp('postType', 'kvm_project', 'meta');
     if (!meta) return null;

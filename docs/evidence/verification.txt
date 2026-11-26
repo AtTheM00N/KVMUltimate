@@ -17,12 +17,20 @@ PASS Missing email configuration flagged
 PASS Duplicate submission rejected
 PASS Rate limit enforced
 PASS Mail failure does not lose enquiry
+PASS Call request receives a specific confirmation
+PASS Call request is identifiable in private storage and email
 PASS Unverified results hidden
 PASS Approved results rendered
 PASS REST endpoint validates nonce
 PASS No-JavaScript form fallback
 PASS Anonymous visitors cannot read enquiry
 PASS Administrator can read enquiry
+PASS Editable blocks: automation-ai-solutions
+PASS Editable blocks: branding-creative
+PASS Editable blocks: website-app-development
+PASS Editable blocks: seo-organic-growth
+PASS Editable blocks: performance-marketing
+PASS Editable blocks: digital-marketing
 PASS Editable blocks: cookie-preferences
 PASS Editable blocks: privacy
 PASS Editable blocks: campaign
@@ -50,28 +58,49 @@ PASS Explicit replacement works after version marker is current
 PASS Saved studio image URLs are origin-independent
 PASS Maintenance-port image URLs repaired explicitly
 PASS Repaired images use current origin
-PASS Version 2 generated home upgrades to sculptural design
+PASS Version 2 generated home upgrades to editorial design
+PASS Existing Home results move once to Work
+PASS Testimonial migration is repeatable
+PASS Booking retains the complete service name: Digital Marketing
+PASS Booking retains the complete service name: Performance Marketing
+PASS Booking retains the complete service name: SEO & Organic Growth
+PASS Booking retains the complete service name: Website & App Development
+PASS Booking retains the complete service name: Branding & Creative
+PASS Booking retains the complete service name: Automation & AI Solutions
+PASS Invalid scheduler URL rejected
+PASS Configured scheduler is the booking destination
+PASS WordPress created an isolated Graphic design filter fixture
+PASS WordPress created an isolated Social media marketing filter fixture
 ALL PHP CHECKS PASSED
 
 PASS /
 PASS /work/
 PASS /work/?service=graphic-design
 PASS /services/
+PASS /services/digital-marketing/
+PASS /services/performance-marketing/
+PASS /services/seo-organic-growth/
+PASS /services/website-app-development/
+PASS /services/branding-creative/
+PASS /services/automation-ai-solutions/
 PASS /about/
 PASS /contact/
+PASS /contact/?request=call&interest=SEO
 PASS /campaign/
 PASS /privacy/
 PASS /cookie-preferences/
 PASS /project/the-social-canvas/
-PASS Konnect artwork served; six static HTML chapters, native enquiry dialog and registered template bootstrap
+PASS Approved homepage resources plus six server-rendered chapters with native enquiry form
+PASS Approved testimonial is visible on Work; unapproved quote is private
 PASS HTTP enquiry success, minimal payload, and no-JavaScript validation fallback
+PASS No-JavaScript callback confirms only with a receipt after storage
 PASS 404 and private enquiry API
 
 PASS Production environment
 PASS Starter blog content removed
 PASS Demo projects absent publicly
 PASS Production scene excludes placeholder projects
-PASS Empty production portfolio shows honest original artwork without unused beats
+PASS Empty production portfolio shows honest original artwork without sample projects
 PASS Immersive homepage excludes publisher placements
 PASS Publishing placeholder blocked
 PASS Reviewed production integration configured

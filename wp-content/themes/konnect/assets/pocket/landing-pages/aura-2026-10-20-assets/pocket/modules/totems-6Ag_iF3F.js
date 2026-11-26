@@ -52,7 +52,7 @@ void main() {
 
   // Compose, very dark: near-black + faint gilded sheen + cool wash + warm torch.
   vec3 col = vec3(0.0, 0.0, 0.0);
-  col += vec3(0.643137, 0.047059, 0.180392) * 0.19 * field;                  // dim gold sheen in the haze
+  col += vec3(0.521569, 0.043137, 0.156863) * 0.19 * field;                  // dim gold sheen in the haze
   col += vec3(0.0, 0.0, 0.0) * field * (1.0 - glow);   // cool wash away from the cursor
   col += vec3(0.898039, 0.066667, 0.254902) * 0.33 * glow * (0.35 + 0.7 * field); // warm pool at the cursor
   gl_FragColor = vec4(col, 1.0);

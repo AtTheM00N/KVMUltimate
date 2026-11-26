@@ -2,13 +2,9 @@
 
 ## Current design
 
-The homepage now uses the [Pocket Quest source adaptation](docs/pocket-integration.md), with Konnect branding and the existing WordPress enquiry flow. `npm run build` verifies and regenerates it from the registered source bundle.
+The WordPress homepage uses the design approved on Vercel and tracked at `3fba241`: the Bespoke Stencil wordmark, floating card hero, red phone sequence, scroll-driven carousel and red contact finale. WordPress supplies the chapter content, original artwork and project links. Clash Grotesk and General Sans serve supporting headings and body copy.
 
-## Previous editorial foundation
-
-A custom WordPress block theme and companion plugin. The homepage connects six editable chapters through an editorial 2D layout: an original campaign poster, selected work, four service compositions, process, studio, and enquiries. Bespoke Stencil, Manrope, scarlet, ink and grey provide the identity. The K is a signature within artwork; there is no travelling watermark, canvas or WebGL dependency in the active build.
-
-The desktop GSAP timeline gently reframes artwork as the visitor scrolls. Text, links and forms remain visible, with normal document flow at every width. Phone layouts and reduced-motion preferences receive complete static artwork. See [the current design notes](docs/editorial-2d.md), [editor guide](docs/editor-guide.md) and [verification](docs/verification.md).
+The diary revision adds the supplied logo, persistent booking, deeper reds, a native cursor, dedicated service pages and an editable section for approved testimonials. The server-rendered homepage remains available when the interactive presentation is unavailable. See [client revision notes](docs/client-revision.md) and the [editor guide](docs/editor-guide.md).
 
 ## Local preview
 
@@ -34,15 +30,15 @@ npm run verify:lifecycle
 npm run package
 ```
 
-Build copies the self-hosted Manrope font, regenerates original editorial SVG/WebP artwork and its hash manifest, then builds the main motion module and deferred scroll module. All fonts and notices are local. Bespoke Stencil is used unchanged under its accompanying Fontshare notice; outside collaborators should obtain their own licensed copy.
+Build prepares self-hosted fonts, regenerates the original service and project artwork, verifies and adapts the registered homepage source, and builds the homepage motion modules.
 
-Verification uses isolated WordPress instances on port 9401 and never mounts the persistent preview. Asset checks inspect the active 2D build. Lifecycle checks exercise the current scroll module with DOM/GSAP test doubles; they are not a substitute for browser inspection. Results go to ignored `artifacts/`; packaging copies reports to `docs/evidence/`.
+Verification uses isolated WordPress instances on port 9401. Asset checks inspect the approved homepage build and its dependencies. Lifecycle checks exercise the fallback scroll module with DOM/GSAP test doubles. Desktop and mobile rendering need a separate browser review. Results go to ignored `artifacts/`. Packaging copies reports to `docs/evidence/`.
 
 Install `artifacts/konnect-site-plugin.zip` and `artifacts/konnect-theme.zip` in WordPress and activate both. On a fresh site, run `wp eval 'kvm_seed_site();'` once, or insert the Konnect layout patterns and configure a static home page. The source archive includes original editable artwork and legacy Blender source; it is not a WordPress upload. Installable packages exclude the legacy model, decoder and 3D-only stylesheet.
 
 ## Editing and compatibility
 
-The six Gutenberg chapter slots, copy, links, desktop/mobile posters, service overrides and project selections keep their existing interfaces. Pages retain normal WordPress content. No migration is needed for this presentation update. Owner-written content and image selections are preserved.
+For an existing installation, back up its database and run `npm run migrate:client` with the local preview stopped, or use the WordPress maintenance functions listed in the client revision notes. The migration creates missing service pages and moves the client results block to Work while preserving existing content.
 
 Projects use Featured image, Services, Order and the Project details sidebar. Results appear only when both supporting text and approval are set. Original studies are visibly identified as non-client work; never invent clients, testimonials or results.
 
@@ -56,6 +52,4 @@ Follow [the launch checklist](docs/launch-checklist.md). Keep the site at the ro
 
 The earlier [cinematic studio document](docs/cinematic-studio.md) describes the retained historical 3D source, not the current runtime. The YouTube guide is also historical reference.
 
-## ThreeUI homepage adaptation
-
-The homepage now uses the Pocket Quest source adaptation described in [Pocket Quest integration](docs/pocket-integration.md). This supersedes the earlier description of the active homepage timeline above. Supporting pages retain the editorial Konnect styling. The source build verifies the original text and binary hashes before applying Konnect branding.
+The [Pocket Quest integration notes](docs/pocket-integration.md) document the approved homepage source and its attribution.

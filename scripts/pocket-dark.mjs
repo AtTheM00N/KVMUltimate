@@ -46,6 +46,7 @@ export function mapColor(hex){
 }
 export function darkPack(pack){
  pack.css=pack.css.replace(/#[0-9a-fA-F]{3,8}\b/g,mapColor).replace(/\bwhite\b(?!-)/g,palette.white).replace(/\bblack\b(?!-)/g,palette.black);
+ pack.css=pack.css.replace(/cursor\s*:\s*none\b/g,'cursor:auto');
  pack.assets['/accept-phone.webp']='/wp-content/themes/konnect/assets/pocket/konnect-phone.svg';
  pack.assets['/grail-mark.svg']='/wp-content/themes/konnect/assets/studio/mark.svg';
  pack.modules['grail/konnect-slides.js']='/wp-content/themes/konnect/assets/pocket/konnect-slides.js';

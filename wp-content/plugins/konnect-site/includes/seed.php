@@ -11,7 +11,7 @@ function kvm_group($content, $class) {
     return '<!-- wp:group ' . wp_json_encode(['className' => $class]) . ' --><div class="wp-block-group ' . esc_attr($class) . '">' . $content . '</div><!-- /wp:group -->';
 }
 function kvm_cta() {
- return kvm_html('<section class="cta-section"><h2>Have something<br>in mind?</h2><a class="button button-red" href="/#studio-contact">Let’s talk</a></section>');
+ return '<!-- wp:shortcode -->[konnect_booking]<!-- /wp:shortcode -->';
 }
 function kvm_intro($eyebrow, $title, $copy) {
  return kvm_group(kvm_heading($title,1).($copy?kvm_paragraph($copy):''),'page-intro');
@@ -65,4 +65,5 @@ function kvm_seed_site() {
         if (kvm_is_local()) wp_update_post(['ID' => $id, 'post_status' => 'publish']);
     }
     update_option('kvm_seeded', '1'); flush_rewrite_rules();
+    return kvm_migrate_services();
 }

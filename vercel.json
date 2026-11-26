@@ -4,6 +4,12 @@
   "buildCommand": "npm run build && node scripts/export-vercel.mjs",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [
+    {"source": "/services/social-media-marketing/", "destination": "/services/digital-marketing/", "permanent": true},
+    {"source": "/services/graphic-design/", "destination": "/services/branding-creative/", "permanent": true},
+    {"source": "/services/seo/", "destination": "/services/seo-organic-growth/", "permanent": true},
+    {"source": "/services/lead-generation/", "destination": "/services/performance-marketing/", "permanent": true}
+  ],
   "headers": [
     {
       "source": "/(.*)",

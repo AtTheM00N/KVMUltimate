@@ -34,6 +34,17 @@ add_filter('pre_wp_mail', '__return_false');
 $mail_failure = kvm_process_enquiry(array_merge($valid, ['brief' => $valid['brief'] . ' transport failure']));
 check(!is_wp_error($mail_failure), 'Mail failure does not lose enquiry');
 remove_filter('pre_wp_mail', '__return_false');
+$call_subject = '';
+$capture_call_mail = static function ($result, $message) use (&$call_subject) {
+    $call_subject = $message['subject'];
+    return true;
+};
+add_filter('pre_wp_mail', $capture_call_mail, 10, 2);
+$call = kvm_process_enquiry(array_merge($valid, ['brief' => $valid['brief'] . ' call request', 'request_kind' => 'call']));
+remove_filter('pre_wp_mail', $capture_call_mail, 10);
+$call_records = get_posts(['post_type' => 'kvm_enquiry', 'post_status' => 'private', 'meta_key' => '_kvm_request_kind', 'meta_value' => 'call']);
+check(!is_wp_error($call) && str_contains($call['message'], 'call request'), 'Call request receives a specific confirmation');
+check(count($call_records) === 1 && str_starts_with($call_records[0]->post_title, 'Call request:') && $call_subject === 'New call request: Branding & Creative', 'Call request is identifiable in private storage and email');
 $demo_id = get_posts(['post_type' => 'kvm_project'])[0]->ID;
 $GLOBALS['post'] = get_post($demo_id); setup_postdata($GLOBALS['post']);
 update_post_meta($demo_id, '_kvm_results', 'UNVERIFIEDRESULT');
@@ -64,7 +75,7 @@ $draft = wp_insert_post(['post_type' => 'kvm_project', 'post_status' => 'draft',
 check(count(kvm_studio_projects([$draft])) === 0, 'Selected draft never exposed in scene');
 check(kvm_render_story_chapter(['chapter' => 'unknown']) === '', 'Invalid scene chapter omitted');
 check(str_contains(kvm_render_story_chapter(['chapter'=>'process','heading'=>'Listen. Make. Launch.']), '<span>Listen.</span><span>Make.</span><span>Launch.</span>'), 'Edited process heading drives visible scene copy');
-check(str_contains(kvm_render_story_chapter(['chapter'=>'services','serviceCopy'=>['0_heading'=>['invalid']]]), '>Social</a>'), 'Malformed service overrides safely use defaults');
+check(str_contains(kvm_render_story_chapter(['chapter'=>'services','serviceCopy'=>['0_heading'=>['invalid']]]), '<h3>Digital Marketing</h3>'), 'Malformed service overrides safely use defaults');
 check(!str_contains(kvm_render_story_chapter(['chapter' => 'work', 'projectIds' => [$draft]]), 'Private draft verification'), 'Empty work chapter preserves private titles');
 $home = get_page_by_path('home'); $about = get_page_by_path('about');
 wp_update_post(['ID' => $home->ID, 'post_content' => kvm_legacy_page_content('home')]);
@@ -83,7 +94,7 @@ check(kvm_migrate_studio()['status'] === 'already-current', 'Migration repeat is
 check(str_contains(get_post($about->ID)->post_content, 'One connected studio'), 'Explicit replacement restores redesigned about page');
 wp_update_post(['ID' => $home->ID, 'post_content' => wp_slash($edited_home)]);
 kvm_migrate_studio(true);
-check(get_post($home->ID)->post_content === kvm_studio_pattern(), 'Explicit replacement works after version marker is current');
+check(get_post($home->ID)->post_content === kvm_page_content('home'), 'Explicit replacement works after version marker is current');
 check(!str_contains(kvm_studio_image_block('studio', 'Studio'), 'http://'), 'Saved studio image URLs are origin-independent');
 $old_image = '<!-- wp:html --><img src="http://127.0.0.1:9402/wp-content/themes/konnect/assets/studio/studio.webp"><!-- /wp:html -->';
 wp_update_post(['ID' => $about->ID, 'post_content' => $old_image]);
@@ -94,5 +105,28 @@ $v2 = json_decode(file_get_contents('/wordpress/wp-content/plugins/konnect-site/
 wp_update_post(['ID'=>$home->ID,'post_content'=>wp_slash($v2['home'][1])]);
 delete_option('kvm_studio_version');
 $upgrade=kvm_migrate_studio();
-check(in_array('home',$upgrade['updated'],true) && get_post($home->ID)->post_content===kvm_studio_pattern(), 'Version 2 generated home upgrades to sculptural design');
+check(in_array('home',$upgrade['updated'],true) && get_post($home->ID)->post_content===kvm_page_content('home'), 'Version 2 generated home upgrades to editorial design');
+$work = get_page_by_path('work');
+$old_work = str_replace(kvm_client_results_block(), '', $work->post_content);
+wp_update_post(wp_slash(['ID' => $work->ID, 'post_content' => $old_work]));
+wp_update_post(wp_slash(['ID' => $home->ID, 'post_content' => get_post($home->ID)->post_content . kvm_client_results_block()]));
+check(kvm_migrate_client_content()['testimonials'] === 'moved-to-work'
+    && !has_block('konnect/testimonials', get_post($home->ID))
+    && substr_count(get_post($work->ID)->post_content, kvm_client_results_block()) === 1,
+    'Existing Home results move once to Work');
+check(kvm_migrate_client_content()['testimonials'] === 'unchanged', 'Testimonial migration is repeatable');
+foreach (kvm_services() as $name) {
+    parse_str(wp_parse_url(kvm_booking_url($name), PHP_URL_QUERY), $query);
+    check(($query['interest'] ?? null) === $name, 'Booking retains the complete service name: ' . $name);
+}
+
+check(kvm_sanitize_booking_url('javascript:alert(1)') === '', 'Invalid scheduler URL rejected');
+update_option('kvm_booking_url', kvm_sanitize_booking_url('https://booking.example.test/konnect'));
+check(kvm_booking_url('SEO') === 'https://booking.example.test/konnect', 'Configured scheduler is the booking destination');
+delete_option('kvm_booking_url');
+foreach (['Graphic design' => 'Filter verification design', 'Social media marketing' => 'Filter verification social'] as $service => $title) {
+    $project_id = wp_insert_post(['post_type' => 'kvm_project', 'post_status' => 'publish', 'post_title' => $title], true);
+    check(!is_wp_error($project_id), "WordPress created an isolated $service filter fixture");
+    wp_set_object_terms($project_id, $service, 'kvm_service');
+}
 echo "ALL PHP CHECKS PASSED\n";

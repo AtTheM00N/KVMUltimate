@@ -7,7 +7,7 @@ const asset=path=>window.__grailAsset(path);
 const play=()=>window.dispatchEvent(new Event('pocket-play'));
 const heroes=['knight','ranger','bard','paladin','mage','rogue'];
 const crest=['tempers','brotherhood-of-tale','keepers-of-time','seeker-of-forsaken','wind-shifters'];
-function Button({label="Start a project"}){return h('button',{className:'pq-button',onClick:play,children:label})}
+function Button({label="Book a call"}){return h('button',{className:'pq-button',onClick:play,children:label})}
 function RoundButton({label,onClick=play,className=''}){return hs('button',{type:'button',className:'pq-round-button '+className,onClick,'aria-label':label,children:[
  h('span',{className:'pq-round-symbol','aria-hidden':true,children:h('svg',{viewBox:'0 0 24 24',fill:'none',children:h('path',{d:'M8 5.5 18 12 8 18.5Z',fill:'currentColor'})})}),
  hs('span',{className:'pq-round-label',children:[h('small',{children:''}),h('strong',{children:label})]}),
@@ -28,13 +28,13 @@ export function PocketFooter(){
  useEffect(()=>{const el=root.current;const observer=new IntersectionObserver(([v])=>el.classList.toggle('is-visible',v.isIntersecting),{threshold:.1});observer.observe(el);return()=>observer.disconnect();},[]);
  const cast=[{hero:'mage',name:"Search",role:"Search strategy",number:'II'},{hero:'knight',name:"Social",role:"Social direction",number:'I'},{hero:'bard',name:"Campaigns",role:"Campaign creative",number:'III'}];
  return hs('footer',{ref:root,id:'pocket-footer',className:'_footer_jyv7u_1 pq-footer','aria-labelledby':'pq-footer-title',children:[
-  hs('div',{className:'pq-footer-topline',children:[hs('span',{children:[h('img',{src:asset('/grail-mark.svg'),alt:''}),"YOUR NEXT CREATIVE CONNECTION"]}),h('span',{children:'CHAPTER 08'})]}),
+  
   hs('div',{className:'pq-footer-main',children:[
    hs('div',{className:'pq-footer-copy',children:[
-    h('p',{className:'pq-footer-eyebrow',children:"HAVE SOMETHING IN MIND?"}),
+    
     hs('h2',{id:'pq-footer-title',children:["Let’s make",h('br',{}),h('em',{children:"contact."})]}),
     h('p',{className:'pq-footer-pitch',children:"Bring us your next idea. Let’s give it a clear creative direction."}),
-    h(RoundButton,{label:"Start a project",className:'pq-footer-play'}),
+    h('a',{className:'pq-round-button pq-footer-play',href:window.konnectLinks?.booking||'/contact/?request=call#enquiry',children:h('span',{className:'pq-round-label',children:h('strong',{children:'Book a call'})})}),
     
    ]}),
    hs('div',{className:'pq-footer-art',children:[
@@ -43,11 +43,11 @@ export function PocketFooter(){
      h('img',{className:'pq-footer-character',src:asset('/heroes/'+c.hero+'.webp'),alt:'',loading:'lazy',decoding:'async'}),
      hs('div',{className:'pq-footer-card-name',children:[h('strong',{children:c.name}),h('span',{children:c.role})]})
     ]},c.hero))}),
-    hs('p',{className:'pq-footer-deck-caption',children:[h('span',{children:"KONNECT STUDIES"}),h('span',{'aria-hidden':true,children:'—'}),h('span',{children:"ILLUSTRATIVE · NOT CLIENT WORK"})]})
+    h('p',{className:'pq-footer-deck-caption',children:'Konnect poster studies'})
    ]})
   ]}),
-  hs('div',{className:'pq-footer-endnote',children:[h('p',{children:"Creative direction. Digital presence."}),hs('p',{className:'pq-footer-release',children:[h('span',{children:"A CREATIVE AND DIGITAL PARTNER."}),h('span',{children:"Based in India."})]})]}),
-  hs('div',{className:'pq-footer-base',children:[h('button',{className:'pq-top','aria-label':"Konnect — back to top",onClick:()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),children:h('img',{src:asset('/Logo.svg'),alt:"Konnect"})}),h('span',{children:'© '+new Date().getFullYear()+' Konnect'}),h('a',{href:'#pocket-world',children:"Explore our work"})]})
+  
+  hs('div',{className:'pq-footer-base',children:[h('button',{className:'pq-top','aria-label':"Konnect — back to top",onClick:()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),children:h('img',{src:asset('/Logo.svg'),alt:"Konnect"})}),h('span',{children:'© '+new Date().getFullYear()+' Konnect'}),h('a',{href:'/work/',children:"Explore our work"})]})
  ]});
 }
 function MobileGameCard({index,front}){
@@ -68,35 +68,43 @@ const WORLD_LINES=[
   "Understand the brief. Shape a clear direction.",
   "Different skills, one connected creative studio."
 ];
-export function PocketWorld(){
-  return hs('section',{id:'pocket-world',className:'_guilds_194d4_3 pq-world pq-world-compact','aria-labelledby':'pq-world-title',children:[
-    hs('div',{className:'pq-world-heading',children:[
-      h('div',{'data-guild-title':true,children:hs('h2',{id:'pq-world-title',children:[window.konnectContent?.work?.heading||'Made to connect',h('br',{}),hs('span',{children:['Big ',h('em',{children:"connections."})]})]})})
-    ]})
-  ]});
-}
-
-const SERVICES = [
-  { label: 'Social', hero: 'knight', poster: 'GOOD COMPANY', heading: 'Find your voice.', copy: 'Social strategy and content with a point of view.' },
-  { label: 'Design', hero: 'ranger', poster: 'Layered Konnect K', heading: 'Make a mark.', copy: 'Identities and visual worlds built around your brand.' },
-  { label: 'Search', hero: 'mage', poster: 'BE FOUND.', heading: 'Be found.', copy: 'Help the right people find your brand.' },
-  { label: 'Campaigns', hero: 'bard', poster: 'LET’S TALK.', heading: 'Start a conversation.', copy: 'Campaign messaging, creative and landing pages.' },
-];
-
-// Adapted from React Bits SpotlightCard (David Haz, MIT + Commons Clause).
-// https://reactbits.dev/r/SpotlightCard-JS-CSS.json
-// License: docs/react-bits-smoke.md. The existing homepage supplies the React runtime.
-function moveServiceSpotlight(event) {
-  if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  const card = event.currentTarget;
-  const bounds = card.getBoundingClientRect();
-  card.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
-  card.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
+export function PocketWorld() {
+  const projects = window.konnectContent?.work?.projects || [];
+  if (!projects.length) return null;
+  return hs('section', {
+    id: 'pocket-world',
+    className: 'pq-world pq-world-compact',
+    'aria-labelledby': 'pq-world-title',
+    children: [
+      h('h2', { id: 'pq-world-title', children: 'Selected work' }),
+      h('div', {
+        className: 'konnect-selected-work',
+        children: projects.map(project => hs('a', {
+          href: project.url,
+          children: [
+            h('img', { src: project.image, alt: '', loading: 'lazy', decoding: 'async' }),
+            h('h3', { children: project.title }),
+            project.study && h('p', { children: 'Studio study' }),
+          ],
+        }, project.url)),
+      }),
+    ],
+  });
 }
 
 export function PocketMagic() {
   const chapter = window.konnectContent?.services;
-  const serviceCopy = chapter?.serviceCopy || {};
+  const services = window.konnectLinks?.serviceCards || [];
+  const testimonialsSlot = useRef(null);
+  useEffect(() => {
+    const block = document.querySelector('.konnect-approved-testimonials');
+    if (!block || !testimonialsSlot.current) return;
+    const original = document.createComment('Konnect testimonials');
+    block.before(original);
+    testimonialsSlot.current.append(block);
+    return () => original.replaceWith(block);
+  }, []);
+  if (!services.length) return null;
 
   return hs('section', {
     id: 'pocket-magic',
@@ -106,37 +114,16 @@ export function PocketMagic() {
       h('h2', { id: 'pq-magic-title', children: chapter?.heading || 'What we do' }),
       h('div', {
         className: 'konnect-services-grid',
-        children: SERVICES.map(({label, hero, poster, heading, copy}, index) =>
-          hs('article', {
-            className: 'konnect-service',
-            onPointerMove: moveServiceSpotlight,
-            children: [
-              h('img', {
-                className: 'konnect-service-poster',
-                src: asset('/heroes/' + hero + '.webp'),
-                alt: `Konnect poster study: ${poster}`,
-                width: 1024,
-                height: 1024,
-                loading: 'lazy',
-                decoding: 'async',
-              }),
-              hs('div', {
-                className: 'konnect-service-copy',
-                children: [
-                  h('h3', { children: label }),
-                  h('p', { className: 'konnect-service-heading', children: serviceCopy[index + '_heading'] || heading }),
-                  h('p', { children: serviceCopy[index + '_copy'] || copy }),
-                  h('button', {
-                    className: 'konnect-service-enquiry',
-                    type: 'button',
-                    onClick: play,
-                    children: `Enquire about ${label}`,
-                  }),
-                ],
-              }),
-            ],
-          }, hero)),
+        children: services.map(service => hs('a', {
+          className: 'konnect-service',
+          href: service.url,
+          children: [
+            h('h3', { children: service.title }),
+            h('p', { children: service.copy }),
+          ],
+        }, service.slug)),
       }),
+      h('div', { className: 'konnect-client-voices', ref: testimonialsSlot }),
     ],
   });
 }

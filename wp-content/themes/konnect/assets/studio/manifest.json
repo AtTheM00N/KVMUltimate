@@ -2,12 +2,12 @@
   "version": 7,
   "kind": "2d-artwork",
   "posterCount": 6,
-  "totalBytes": 232173,
+  "totalBytes": 236550,
   "files": [
     {
       "file": "intro.svg",
-      "bytes": 548,
-      "sha256": "be8acba53a847352ff419fb79ab00360e30ae9b64bbfaea22e2ec6a8753ac67c"
+      "bytes": 564,
+      "sha256": "ccb0173f8b72fd303953ad5e64de2b07499eb636eb9b89e406437d9bf95cb19b"
     },
     {
       "file": "intro.webp",
@@ -16,8 +16,8 @@
     },
     {
       "file": "intro-mobile.svg",
-      "bytes": 548,
-      "sha256": "be8acba53a847352ff419fb79ab00360e30ae9b64bbfaea22e2ec6a8753ac67c"
+      "bytes": 564,
+      "sha256": "ccb0173f8b72fd303953ad5e64de2b07499eb636eb9b89e406437d9bf95cb19b"
     },
     {
       "file": "intro-mobile.webp",
@@ -26,8 +26,8 @@
     },
     {
       "file": "work.svg",
-      "bytes": 2783,
-      "sha256": "5e47a3c4a3b39e88c0aca1e6524c730a2f6adcd0c9a3a1c14b9b3a5cbc618a23"
+      "bytes": 2926,
+      "sha256": "9724fa01bd8f460b7ca59dcebf20ae7ef95b1f32d15dcb76117554b532af8c53"
     },
     {
       "file": "work.webp",
@@ -36,8 +36,8 @@
     },
     {
       "file": "work-mobile.svg",
-      "bytes": 2783,
-      "sha256": "5e47a3c4a3b39e88c0aca1e6524c730a2f6adcd0c9a3a1c14b9b3a5cbc618a23"
+      "bytes": 2926,
+      "sha256": "9724fa01bd8f460b7ca59dcebf20ae7ef95b1f32d15dcb76117554b532af8c53"
     },
     {
       "file": "work-mobile.webp",
@@ -46,8 +46,8 @@
     },
     {
       "file": "social.svg",
-      "bytes": 4612,
-      "sha256": "fbb4b27edece5a00ef36d5d922ecfe270d8a8b282b87636090c4e545b76d1388"
+      "bytes": 5515,
+      "sha256": "55936077b863caa7d2b136aa9eba1c113fb433a74e7bfe5eb7b951a1877d033c"
     },
     {
       "file": "social.webp",
@@ -56,8 +56,8 @@
     },
     {
       "file": "identity.svg",
-      "bytes": 685,
-      "sha256": "dd440ac18aa4d5a5a605f7ac962a5123aa073814ea567ba08e241d93fda42fc3"
+      "bytes": 717,
+      "sha256": "8584b5856b8cf09263e69dac0deeea5559b34dd81557533328c6d3e5144375bf"
     },
     {
       "file": "identity.webp",
@@ -66,8 +66,8 @@
     },
     {
       "file": "search.svg",
-      "bytes": 3143,
-      "sha256": "85f8c333a560196753e444fa257c9904d5064b10fff0ae7b19d384328cff86d2"
+      "bytes": 3592,
+      "sha256": "43c1524b0ed58e2ed2fe71a6978efe63d53385b40f949e8d45211140a2cfa8f5"
     },
     {
       "file": "search.webp",
@@ -76,8 +76,8 @@
     },
     {
       "file": "lead.svg",
-      "bytes": 2692,
-      "sha256": "3106a0072d8315cfb3a516a2b337f405500137725d09915bc727069b096c46b8"
+      "bytes": 2935,
+      "sha256": "a53baf89d660f68f7df884ab1dac6944a0695306388663a445c46d40d9ff1745"
     },
     {
       "file": "lead.webp",
@@ -86,8 +86,8 @@
     },
     {
       "file": "process.svg",
-      "bytes": 2310,
-      "sha256": "b670e7f28663caef360dc5abecc0ee970f8278fb02ec51a1555a6c333bddd43d"
+      "bytes": 2631,
+      "sha256": "927120d8030b67c22dedfb47cc31c79e1dc2fe256eaeca554133d5fe3a55508d"
     },
     {
       "file": "process.webp",
@@ -96,8 +96,8 @@
     },
     {
       "file": "process-mobile.svg",
-      "bytes": 2310,
-      "sha256": "b670e7f28663caef360dc5abecc0ee970f8278fb02ec51a1555a6c333bddd43d"
+      "bytes": 2631,
+      "sha256": "927120d8030b67c22dedfb47cc31c79e1dc2fe256eaeca554133d5fe3a55508d"
     },
     {
       "file": "process-mobile.webp",
@@ -106,8 +106,8 @@
     },
     {
       "file": "studio.svg",
-      "bytes": 3804,
-      "sha256": "854e645a74329c57fad28cc718c60255fe65bd20e6d1494220a1f17c8fb772a7"
+      "bytes": 4515,
+      "sha256": "693acee36ab7f378ebbc273122952210d80117e29380a558457910b0eda6b4dd"
     },
     {
       "file": "studio.webp",
@@ -116,8 +116,8 @@
     },
     {
       "file": "studio-mobile.svg",
-      "bytes": 3804,
-      "sha256": "854e645a74329c57fad28cc718c60255fe65bd20e6d1494220a1f17c8fb772a7"
+      "bytes": 4515,
+      "sha256": "693acee36ab7f378ebbc273122952210d80117e29380a558457910b0eda6b4dd"
     },
     {
       "file": "studio-mobile.webp",
@@ -126,8 +126,8 @@
     },
     {
       "file": "contact.svg",
-      "bytes": 1784,
-      "sha256": "c1db2cefed658a45320f48b79f22c67f8357c396f610e831da18c4f964e13cde"
+      "bytes": 1968,
+      "sha256": "5f15fcfe7e64eb55428f5f490ca5ba7f27b2a4b7ea6d955156391792db1e2f68"
     },
     {
       "file": "contact.webp",
@@ -136,8 +136,8 @@
     },
     {
       "file": "contact-mobile.svg",
-      "bytes": 1784,
-      "sha256": "c1db2cefed658a45320f48b79f22c67f8357c396f610e831da18c4f964e13cde"
+      "bytes": 1968,
+      "sha256": "5f15fcfe7e64eb55428f5f490ca5ba7f27b2a4b7ea6d955156391792db1e2f68"
     },
     {
       "file": "contact-mobile.webp",

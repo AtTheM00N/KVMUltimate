@@ -41,7 +41,10 @@ export function watchPhoneNavigation() {
         });
       }
       const mix = motion.mix;
-      const geometry = [mix, rect.left, rect.top, rect.width, rect.height, innerWidth, viewportHeight].join(':');
+      // Scrolling past an offscreen phone does not change the floating navigation.
+      const geometry = mix === 0
+        ? 'floating:' + innerWidth + ':' + viewportHeight
+        : [mix, rect.left, rect.top, rect.width, rect.height, innerWidth, viewportHeight].join(':');
       if (geometry === lastGeometry) return;
       lastGeometry = geometry;
       measure.font = '500 14px "Clash Grotesk"';
@@ -85,7 +88,7 @@ export function watchPhoneNavigation() {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     window.visualViewport?.addEventListener('resize', schedule);
-    document.fonts.ready.then(schedule);
+    document.fonts.ready.then(() => { lastGeometry = ''; schedule(); });
     schedule();
     dispose = () => {
       tween?.kill(); cancelAnimationFrame(frame); resize.disconnect(); visibility.disconnect(); gsap.ticker.remove(schedule);

@@ -1,11 +1,20 @@
 <?php
 if (!defined('ABSPATH')) exit;
+require_once __DIR__ . '/site-shell.php';
+
+function konnect_uses_approved_home() {
+    return is_front_page() && function_exists('kvm_studio_defaults')
+        && is_readable(__DIR__ . '/assets/pocket/document.html');
+}
+
 add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
     add_theme_support('editor-styles');
     add_editor_style('assets/palette.css');
     add_editor_style('assets/studio.css');
     add_editor_style('assets/scroll.css');
+    add_editor_style('assets/editorial.css');
+    add_editor_style('assets/supporting-revision.css');
 });
 add_filter('body_class', function ($classes) {
     if (is_page('services')) $classes[] = 'services-page';
@@ -17,30 +26,32 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('konnect-palette', $url . '/assets/palette.css', [], filemtime(__DIR__ . '/assets/palette.css'));
     wp_enqueue_style('konnect-page-transitions', $url . '/assets/page-transitions.css', ['konnect-palette'], filemtime(__DIR__ . '/assets/page-transitions.css'));
     wp_enqueue_script('konnect-page-transitions', $url . '/assets/page-transitions.js', [], filemtime(__DIR__ . '/assets/page-transitions.js'), true);
-    wp_enqueue_style('konnect-pointer', $url . '/assets/brutalist-pointer.css', ['konnect-palette'], filemtime(__DIR__ . '/assets/brutalist-pointer.css'));
-    wp_enqueue_script('konnect-pointer', $url . '/assets/brutalist-pointer.js', [], filemtime(__DIR__ . '/assets/brutalist-pointer.js'), true);
-    if (is_front_page()) {
-        $motion_manifest = json_decode(file_get_contents(__DIR__ . '/assets/dist/.vite/manifest.json'), true);
-        if (!empty($motion_manifest['src/pocket-motion.js']['file'])) wp_enqueue_script_module('konnect-slideshow', $url . '/assets/dist/' . $motion_manifest['src/pocket-motion.js']['file'], [], null);
-        wp_enqueue_script('konnect-site', $url . '/assets/site.js', [], filemtime(__DIR__ . '/assets/site.js'), true);
-        wp_add_inline_script('konnect-site', 'window.kvmConfig=' . wp_json_encode(function_exists('kvm_integration_config') ? kvm_integration_config() : []) . ';', 'before');
+    wp_enqueue_script('konnect-site', $url . '/assets/site.js', [], filemtime(__DIR__ . '/assets/site.js'), true);
+    wp_add_inline_script('konnect-site', 'window.kvmConfig=' . wp_json_encode(function_exists('kvm_integration_config') ? kvm_integration_config() : []) . ';', 'before');
+    $manifest_file = __DIR__ . '/assets/dist/.vite/manifest.json';
+    $manifest = is_readable($manifest_file) ? json_decode(file_get_contents($manifest_file), true) : [];
+    if (konnect_uses_approved_home()) {
+        if (!empty($manifest['src/pocket-motion.js']['file'])) {
+            wp_enqueue_script_module('konnect-slideshow', $url . '/assets/dist/' . $manifest['src/pocket-motion.js']['file'], [], null);
+        }
         return;
     }
     wp_enqueue_style('konnect-site', $url . '/assets/studio.css', ['konnect-palette'], filemtime(__DIR__ . '/assets/studio.css'));
     wp_enqueue_style('konnect-experience', $url . '/assets/scroll.css', ['konnect-site'], filemtime(__DIR__ . '/assets/scroll.css'));
-    wp_enqueue_script('konnect-site', $url . '/assets/site.js', [], filemtime(__DIR__ . '/assets/site.js'), true);
-    wp_add_inline_script('konnect-site', 'window.kvmConfig=' . wp_json_encode(function_exists('kvm_integration_config') ? kvm_integration_config() : []) . ';', 'before');
-    $manifest_file = __DIR__ . '/assets/dist/.vite/manifest.json';
-    if (file_exists($manifest_file)) {
-        $manifest = json_decode(file_get_contents($manifest_file), true);
-        if (!empty($manifest['src/main.js']['file'])) wp_enqueue_script_module('konnect-motion', $url . '/assets/dist/' . $manifest['src/main.js']['file'], [], null);
+    wp_enqueue_style('konnect-editorial', $url . '/assets/editorial.css', ['konnect-experience'], filemtime(__DIR__ . '/assets/editorial.css'));
+    if (is_readable(__DIR__ . '/assets/supporting-revision.css')) {
+        wp_enqueue_style('konnect-supporting-revision', $url . '/assets/supporting-revision.css', ['konnect-editorial'], filemtime(__DIR__ . '/assets/supporting-revision.css'));
+    }
+    if (is_front_page() && !empty($manifest['src/main.js']['file'])) {
+        wp_enqueue_script_module('konnect-motion', $url . '/assets/dist/' . $manifest['src/main.js']['file'], [], null);
     }
 });
 add_action('wp_head', function () {
     echo '<script>document.documentElement.classList.add("js");</script>';
 }, 0);
 add_action('wp_head', function () {
-    echo '<meta name="theme-color" content="#000000">';
+    echo '<meta name="theme-color" content="#141115">';
+    if (!has_site_icon()) echo '<link rel="icon" type="image/webp" href="' . esc_url(get_theme_file_uri('/assets/konnect-logo.webp')) . '">';
     if (is_singular('kvm_project') && get_post_meta(get_the_ID(), '_kvm_placeholder', true)) echo '<meta name="robots" content="noindex,nofollow">';
     if (is_front_page()) echo '<meta name="description" content="Konnect Vision Media brings social media, design, SEO and lead generation together to help your brand find its voice. Let’s talk about your next project.">';
 });
@@ -51,7 +62,7 @@ add_action('template_redirect', function () {
 // Unknown campaign/project URLs must show the useful 404 rather than a guessed destination.
 add_filter('redirect_canonical', function ($redirect) { return is_404() ? false : $redirect; });
 add_filter('template_include', function ($template) {
-    return is_front_page() && function_exists('kvm_studio_defaults') ? __DIR__ . '/pocket.php' : $template;
+    return konnect_uses_approved_home() ? __DIR__ . '/pocket.php' : $template;
 }, 99);
 add_action('parse_request', function ($wp) {
     if ($wp->request !== '' && empty($wp->query_vars)) $wp->query_vars['error'] = '404';

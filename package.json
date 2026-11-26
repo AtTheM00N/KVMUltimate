@@ -14,6 +14,7 @@
     "studio:render": "node scripts/render-studio.mjs",
     "studio:optimize": "node scripts/optimize-studio.mjs",
     "migrate:studio": "node scripts/migrate-studio.mjs",
+    "migrate:client": "node scripts/migrate-client.mjs",
     "artwork": "node scripts/artwork.mjs",
     "pocket:build": "node scripts/pocket.mjs"
   },

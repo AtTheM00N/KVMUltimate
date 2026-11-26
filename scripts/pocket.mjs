@@ -13,7 +13,7 @@ const replacements={
  'Small game. Big adventure.':'Creative direction. Digital presence.',
  'Pocket Quest':'Konnect','POCKET QUEST':'KONNECT','POCKET COMPANION':'KONNECT STUDY',
  'POCKET QUEST · COMING TO iOS\nA little adventure for your iPhone 17.':'KONNECT VISION MEDIA\nCreative direction. Digital presence.',
- 'Play the demo':'Start a project','Play the free demo':'Start a project','Try a 30-second round':'Explore our work',
+ 'Play the demo':'Book a call','Play the free demo':'Book a call','Try a 30-second round':'Explore our work',
  'A little break.':'A clear idea.','A quick match.':'A bold identity.','A tiny adventure':'A new connection','in your pocket.':'for your brand.',
  'A better little break':'Creative connections','The 30-second challenge':'From idea to identity',
  'Challenge accepted.':'Creative direction.','Thirty seconds.':'Made to connect.',
@@ -136,6 +136,14 @@ for(const f of bundle.files){
  code=code.replace(sectionSource,()=>compactWorld.trimEnd()+'\n\n'+services.trimEnd());
  const strip=(source)=>{if(!code.includes(source))throw Error('ThreeUI content source boundary changed: '+source.slice(0,48));code=code.replace(source,'');};
  strip('h(\'p\',{className:\'pq-footer-note\',children:"Social · Design · Search · Campaigns"})');
+ strip("hs('div',{className:'pq-footer-topline',children:[hs('span',{children:[h('img',{src:asset('/grail-mark.svg'),alt:''}),\"YOUR NEXT CREATIVE CONNECTION\"]}),h('span',{children:'CHAPTER 08'})]}),");
+ strip("h('p',{className:'pq-footer-eyebrow',children:\"HAVE SOMETHING IN MIND?\"}),");
+ strip("hs('div',{className:'pq-footer-endnote',children:[h('p',{children:\"Creative direction. Digital presence.\"}),hs('p',{className:'pq-footer-release',children:[h('span',{children:\"A CREATIVE AND DIGITAL PARTNER.\"}),h('span',{children:\"Based in India.\"})]})]}),");
+ code=code.replace("href:'#pocket-world',children:", "href:'/work/',children:");
+ code=code.replace("hs('p',{className:'pq-footer-deck-caption',children:[h('span',{children:\"KONNECT STUDIES\"}),h('span',{'aria-hidden':true,children:'—'}),h('span',{children:\"ILLUSTRATIVE · NOT CLIENT WORK\"})]})", "h('p',{className:'pq-footer-deck-caption',children:'Konnect poster studies'})");
+ const footerAction='h(RoundButton,{label:"Book a call",className:\'pq-footer-play\'})';
+ if(!code.includes(footerAction))throw Error('ThreeUI footer action source boundary changed');
+ code=code.replace(footerAction,"h('a',{className:'pq-round-button pq-footer-play',href:window.konnectLinks?.booking||'/contact/?request=call#enquiry',children:h('span',{className:'pq-round-label',children:h('strong',{children:'Book a call'})})})");
  }
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
  code=code.replace('text:"Different skills."','text:window.konnectContent?.studio?.heading||"Different skills. One studio."').replace('text:"One studio."','text:""');
@@ -159,9 +167,9 @@ let html=await fs.readFile(out+'/landing-pages/pocket-quest.html','utf8');
 html=html.replace(/<head>[\s\S]*?<meta charset/, '<head><meta charset');
 html=html.replace(/<script>document.addEventListener\('click',[\s\S]*?<\/script>/g,'');
 html=html.replace(/<!-- Pocket Quest:[\s\S]*?-->/,'<!-- Adapted from the registered ThreeUI Pocket Quest source. Original visual design: Grail / Denormalized. See docs/pocket-integration.md. -->');
-html=html.replace('<div id="root"></div>','<main id="root" tabindex="-1"></main>');
+html=html.replace('<div id="root"></div>','<!-- KONNECT_CHROME --><main id="root" tabindex="-1"></main>');
 html=html.replace(/<dialog id="pq-game"[\s\S]*?<\/dialog>/,'<!-- KONNECT_CONTACT -->');
-html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,'<!-- KONNECT_FALLBACK -->');
+html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,'<!-- KONNECT_FALLBACK --><!-- KONNECT_TESTIMONIALS -->');
 html=html.replace("  await import('grail/pocket-game.js');",'');
 html=html.replace("  'use strict';","  'use strict'; if(window.konnectStatic) return;");
 html=html.replace('</head>','<!-- KONNECT_HEAD --><link rel="stylesheet" href="'+root+'/brand.css"></head>');
