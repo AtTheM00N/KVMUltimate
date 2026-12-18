@@ -23,6 +23,7 @@ foreach ($chapters as $key => &$chapter) {
     }
 }
 unset($chapter);
+$chapters['intro']['copy'] = kvm_studio_intro_copy($chapters['intro']['copy']);
 $chapters['work']['projects'] = [];
 foreach (kvm_studio_projects($chapters['work']['projectIds'] ?? []) as $project) {
     $art = get_post_meta($project->ID, '_kvm_art', true);
@@ -47,7 +48,6 @@ remove_filter('render_block_konnect/testimonials', $capture_testimonials);
 if ($testimonials !== '') $static_content = str_replace($testimonials, '', $static_content);
 
 $links = [
-    'intro' => kvm_studio_intro_copy($chapters['intro']['copy']),
     'booking' => kvm_booking_url(),
     'serviceCards' => kvm_studio_services((array) ($chapters['services']['serviceCopy'] ?? [])),
 ];

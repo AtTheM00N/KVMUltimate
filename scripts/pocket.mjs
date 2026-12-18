@@ -148,7 +148,7 @@ for(const f of bundle.files){
  }
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
  code=code.replace('document.title="Konnect Vision Media — Creative direction. Digital presence."','')
-   .replace('className:Q.hero,children:[','className:Q.hero,children:[(0,W.jsx)("p",{className:"konnect-positioning",children:window.konnectLinks?.intro}),');
+   .replace('className:Q.hero,children:[','className:Q.hero,children:[window.konnectContent?.intro?.copy?(0,W.jsx)("p",{className:"konnect-positioning",children:window.konnectContent.intro.copy}):null,');
  code=code.replace('text:"Different skills."','text:window.konnectContent?.studio?.heading||"Different skills. One studio."').replace('text:"One studio."','text:""');
  code=code.replace(JSON.stringify('KONNECT VISION MEDIA\nCreative direction. Digital presence.'),'("KONNECT VISION MEDIA\\n"+(window.konnectContent?.intro?.copy||"Creative direction. Digital presence."))');
  const strip=(source)=>{if(!code.includes(source))throw Error('ThreeUI homepage source boundary changed: '+source.slice(0,48));code=code.replace(source,'');};
