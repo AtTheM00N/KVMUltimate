@@ -15,9 +15,15 @@ Featured images populate project cards. Use readable project titles, service ter
 
 ## Service pages
 
-Open **Pages** and expand the Services hierarchy. Social media marketing, Graphic design, SEO and Lead generation each use the **Service detail** template. Edit the title, opening statement, description, artwork and deliverables with the standard WordPress blocks. The related work and booking block uses the service’s project classification and the configured scheduling link.
+Open **Pages** and expand Services. Each of the six **Service hub** pages can have two or three **Specialist service** children. Keep their page addresses and parent relationships consistent with the [query map](structural-redesign-plan.md). Edit the page title, short excerpt, body sections and question blocks. The excerpt appears in the introduction, directory listings and search description. A featured image can replace the default line artwork. A configured booking URL takes priority over the contact form.
 
-On an existing installation, stop the local preview and run `npm run migrate:client`, or run `wp eval 'kvm_migrate_services();'` on WordPress staging. The service migration creates missing child pages using any edited copy in the Services overview block. Existing child pages keep their content and template. To change a service after migration, edit its child page and update the short summary on Services as needed.
+On an existing installation, follow the migration instructions in the [README](../README.md). The migration upgrades matching default hub layouts and preserves customised content. Review preserved pages in the editor. Publish the parent first and then its approved children. The homepage, directory and contact selector use published destinations.
+
+## Industries and Insights
+
+Industry pages use the same title, excerpt and body controls. Match every example to a decision the customer needs to make. Keep proposed examples separate from client outcomes. Publish the Industries page and the individual sectors you want to expose.
+
+Insights uses a regular page at `/blog/` with the Insights index block. Use **Posts** for articles. Add a descriptive title, short excerpt and useful headings. Link relevant advice to the specific service it covers. New posts appear automatically in Insights and the three latest appear on Home. Review the three starter guides before production publication.
 
 ## Work and project pages
 
@@ -27,7 +33,7 @@ Use Projects → Add project. Add a title, service classifications, featured ima
 
 Keep the project in Draft while confirming the reporting dates, documenting the work KVM performed and getting approval for the copy. Use a short Excerpt for the Work feature. In Results, put the main figures in the first paragraph, followed by the date range, source and what the figures measure. Preview the draft from the editor to see its results layout.
 
-Assign the SEO service, turn on **Results verified and approved**, then publish. Work and the SEO detail page feature a published SEO project with approved results. The static Vercel export starts with a fresh WordPress database, so publishing in the local editor does not publish the case study to Vercel.
+Assign SEO & Organic Growth and any relevant specialty, turn on **Results verified and approved**, then publish. The three supplied reports have corresponding draft projects. Their longer narratives need the client’s confirmation of KVM’s work, the source, reporting dates and permission. Keep the supplied slugs so the Work report cards can link to published, verified stories. The static export uses a fresh database, so local editor changes are only visible in the local WordPress preview.
 
 Preview placeholders can publish only in local/development environments. They remain hidden from production listings, scene selections and direct project URLs. Until approved work exists, the homepage uses original Konnect studio materials and an honest portfolio availability message.
 

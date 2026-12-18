@@ -66,18 +66,18 @@ function kvm_client_results_block() {
 function kvm_approved_search_reports() {
     return [
         [
-            'client' => 'AS Clinic', 'period' => '28-day comparison',
+            'client' => 'AS Clinic', 'period' => '28-day comparison', 'slug' => 'as-clinic-seo',
             'clicks' => '172', 'impressions' => '22.7K',
             'comparison' => 'The previous 28 days recorded 126 clicks and 17.7K impressions.',
 
         ],
         [
-            'client' => 'Sparkyshop', 'period' => 'Three-month report',
+            'client' => 'Sparkyshop', 'period' => 'Three-month report', 'slug' => 'sparkyshop-ecommerce-seo',
             'clicks' => '4.68K', 'impressions' => '428K',
             'comparison' => '',
         ],
         [
-            'client' => 'Dr Daniel', 'period' => 'Custom reporting period',
+            'client' => 'Dr Daniel', 'period' => 'Custom reporting period', 'slug' => 'dr-daniel-seo',
             'clicks' => '6.34K', 'impressions' => '1.15M',
             'comparison' => '',
         ],
@@ -103,7 +103,9 @@ function kvm_render_testimonials($attributes) {
     if (is_file($assets . 'testimonials.css')) {
         wp_enqueue_style('kvm-testimonials', $url . 'testimonials.css', [], filemtime($assets . 'testimonials.css'));
     }
-    $carousel = !$has_video && count($quotes) + count($reports) > 1;
+    // Keep reporting periods and metrics visible together for comparison.
+    $comparison = is_page('work') && $reports && !$has_video && !$quotes;
+    $carousel = !$has_video && !$comparison && count($quotes) + count($reports) > 1;
     if ($carousel && is_file($assets . 'testimonials.js')) {
         wp_enqueue_script('kvm-testimonials', $url . 'testimonials.js', [], filemtime($assets . 'testimonials.js'), true);
     }
@@ -112,7 +114,7 @@ function kvm_render_testimonials($attributes) {
     $track_id = $id . '-quotes';
     ob_start();
     ?>
-    <section class="kvm-testimonials"<?php if (is_page('work')) echo ' id="client-results"'; ?> aria-labelledby="<?php echo esc_attr($id); ?>" <?php if ($carousel) echo 'data-kvm-testimonials'; ?>>
+    <section class="kvm-testimonials<?php if ($comparison) echo ' kvm-reports'; ?>"<?php if (is_page('work')) echo ' id="client-results"'; ?> aria-labelledby="<?php echo esc_attr($id); ?>" <?php if ($carousel) echo 'data-kvm-testimonials'; ?>>
       <div class="kvm-testimonials-intro">
         <h2 id="<?php echo esc_attr($id); ?>"><?php echo esc_html($heading); ?></h2>
         <?php if ($reports && !$has_video) : ?>
@@ -146,6 +148,12 @@ function kvm_render_testimonials($attributes) {
                 <div><dt>Search impressions</dt><dd><?php echo esc_html($report['impressions']); ?></dd></div>
               </dl>
               <?php if ($report['comparison']) : ?><p class="kvm-result-comparison"><?php echo esc_html($report['comparison']); ?></p><?php endif; ?>
+              <?php $case = get_page_by_path($report['slug'], OBJECT, ['kvm_project']);
+              if ($case && $case->post_status === 'publish' && $case->post_password === ''
+                  && !get_post_meta($case->ID, '_kvm_placeholder', true) && get_post_meta($case->ID, '_kvm_results_verified', true)
+                  && get_post_meta($case->ID, '_kvm_results', true)) : ?>
+                <a class="text-link" href="<?php echo esc_url(get_permalink($case)); ?>">Read the <?php echo esc_html($report['client']); ?> case study ↗</a>
+              <?php endif; ?>
             </li>
           <?php endforeach; ?>
           <?php foreach ($quotes as $quote) : ?>

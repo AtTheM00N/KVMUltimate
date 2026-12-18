@@ -11,6 +11,10 @@ function kvm_studio_defaults() {
         'contact' => ['label' => 'Contact', 'heading' => 'Make contact', 'copy' => '', 'linkText' => '', 'linkUrl' => '/contact/', 'length' => 1.5],
     ];
 }
+function kvm_studio_intro_copy($copy) {
+    return trim($copy) === 'Creative direction. Digital presence.'
+        ? 'Brand design, marketing and web development for Indian businesses.' : $copy;
+}
 function kvm_studio_services($overrides = []) {
     $cards = [];
     foreach (kvm_service_catalog() as $slug => $service) {
@@ -18,8 +22,9 @@ function kvm_studio_services($overrides = []) {
         $copy = $overrides[$service['slot'] . '_copy'] ?? '';
         $cards[] = [
             'title' => is_string($heading) && trim($heading) !== '' ? $heading : $service['name'],
-            'copy' => is_string($copy) && trim($copy) !== '' ? $copy : $service['description'],
+            'copy' => is_string($copy) && trim($copy) !== '' ? $copy : ((kvm_landing_page($slug)->post_excerpt ?? '') ?: $service['description']),
             'image' => $service['art'], 'slug' => $slug, 'url' => kvm_service_url($slug),
+            'specialties' => kvm_hub_children($slug),
         ];
     }
     return $cards;
@@ -110,6 +115,7 @@ function kvm_render_story_services($attributes) {
             </div>
             <?php echo kvm_studio_picture($service['image'], 0, 0, false, 'service-poster'); ?>
           </a>
+          <?php echo kvm_specialty_links($service['slug']); ?>
         </article>
       <?php endforeach; ?>
     </div>
@@ -144,7 +150,7 @@ function kvm_render_story_chapter($attributes) {
         </div>
         <?php if ($key === 'intro'): ?>
           <div class="hero-floor">
-            <?php if (trim($chapter['copy'])): ?><p class="chapter-copy"><?php echo nl2br(esc_html($chapter['copy'])); ?></p><?php endif; ?>
+            <?php if (trim($chapter['copy'])): ?><p class="chapter-copy"><?php echo nl2br(esc_html(kvm_studio_intro_copy($chapter['copy']))); ?></p><?php endif; ?>
             <div class="hero-actions"><a class="editorial-link" href="#studio-work">View work</a><?php echo kvm_booking_link(); ?></div>
           </div>
         <?php endif; ?>

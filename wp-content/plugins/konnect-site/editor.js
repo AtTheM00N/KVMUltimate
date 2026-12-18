@@ -1,5 +1,12 @@
 (function (wp) {
   const e = wp.element.createElement;
+  for (const [name, title] of Object.entries({ sectors: 'Industry directory', guides: 'Insights index', receipt: 'Enquiry confirmation' })) {
+    wp.blocks.registerBlockType('konnect/' + name, {
+      apiVersion: 3, title, category: 'widgets', icon: 'list-view',
+      edit: () => e('div', wp.blockEditor.useBlockProps(), e(wp.serverSideRender, { block: 'konnect/' + name })),
+      save: () => null,
+    });
+  }
   const labels = { projects: 'Project grid', enquiry: 'Enquiry form', services: 'Service sections', 'project-detail': 'Project details', 'cookie-preferences': 'Cookie preferences', 'business-contact': 'Business email' };
   Object.entries(labels).forEach(([name, title]) => wp.blocks.registerBlockType(`konnect/${name}`, {
     apiVersion: 3, title, icon: name === 'enquiry' ? 'email' : 'layout', category: 'widgets',

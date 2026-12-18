@@ -102,7 +102,8 @@ for(const f of bundle.files){
  code=code.replace(JSON.stringify('Konnect Vision Media is a creative and digital marketing partner for Indian businesses. We connect social media, design, search and campaigns around a clear idea, giving your brand a voice and a consistent digital presence.'),'(window.konnectContent?.studio?.copy||'+JSON.stringify('A creative and digital marketing partner for Indian businesses.')+')');
  code=code.replace(JSON.stringify('Creative direction. Digital presence.'),'(window.konnectContent?.intro?.copy||'+JSON.stringify('Creative direction. Digital presence.')+')');
  }
- if(f.path.endsWith('/pocket-loader.js'))code=code.replace('if(exit.current||(', 'if(elapsed>6000||exit.current||(');
+ if(f.path.endsWith('/pocket-loader.js'))code=code.replace('if(exit.current||(', 'if(elapsed>1800||exit.current||(')
+   .replace('elapsed>=1200&&now-finishedAt>=250','now-finishedAt>=100');
  if(f.path.endsWith('/pocket-card-art.js'))code=code.replace("const sans='Switzer, Arial, sans-serif'","const sans='Manrope, Arial, sans-serif'").replace(/ink:'#[a-f0-9]+',accent:'#[a-f0-9]+'/g,"ink:'#242429',accent:'#d6d6d8'");
  if(f.path.endsWith('/package.js')){
  const pack=JSON.parse(f.code.replace(/^export default /,'').replace(/;\s*$/,''));
@@ -146,6 +147,8 @@ for(const f of bundle.files){
  code=code.replace(footerAction,"h('a',{className:'pq-round-button pq-footer-play',href:window.konnectLinks?.booking||'/contact/?request=call#enquiry',children:h('span',{className:'pq-round-label',children:h('strong',{children:'Book a call'})})})");
  }
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
+ code=code.replace('document.title="Konnect Vision Media — Creative direction. Digital presence."','')
+   .replace('className:Q.hero,children:[','className:Q.hero,children:[(0,W.jsx)("p",{className:"konnect-positioning",children:window.konnectLinks?.intro}),');
  code=code.replace('text:"Different skills."','text:window.konnectContent?.studio?.heading||"Different skills. One studio."').replace('text:"One studio."','text:""');
  code=code.replace(JSON.stringify('KONNECT VISION MEDIA\nCreative direction. Digital presence.'),'("KONNECT VISION MEDIA\\n"+(window.konnectContent?.intro?.copy||"Creative direction. Digital presence."))');
  const strip=(source)=>{if(!code.includes(source))throw Error('ThreeUI homepage source boundary changed: '+source.slice(0,48));code=code.replace(source,'');};

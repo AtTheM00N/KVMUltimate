@@ -65,5 +65,6 @@ function kvm_seed_site() {
         if (kvm_is_local()) wp_update_post(['ID' => $id, 'post_status' => 'publish']);
     }
     update_option('kvm_seeded', '1'); flush_rewrite_rules();
-    return kvm_migrate_services();
+    $services = kvm_migrate_services();
+    return is_wp_error($services) ? $services : kvm_migrate_directory();
 }

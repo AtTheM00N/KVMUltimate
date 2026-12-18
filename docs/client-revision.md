@@ -21,11 +21,7 @@ The six pages follow sections B4–B9 of *KVM Website Content Manuscript, Draft 
 
 ## Update an existing site
 
-Back up the database and install the matching theme and companion plugin. On local Playground, stop the preview and run `npm run migrate:client`. On WordPress staging, run these maintenance calls from WP-CLI. A repeat keeps existing service pages and the existing testimonials block.
-
-```sh
-wp eval '$services = kvm_migrate_services(); if (is_wp_error($services)) { WP_CLI::error($services->get_error_message()); } $home = kvm_migrate_client_content(); if (is_wp_error($home)) { WP_CLI::error($home->get_error_message()); } print_r([$services, $home]);'
-```
+Back up the database and install the matching theme and companion plugin. On local Playground, stop the preview and run `npm run migrate:client`. On WordPress staging, follow the [full website migration instructions](../README.md#full-website). The directory migration upgrades unchanged service starters, preserves custom content and adds the new sections for editorial review.
 
 Set the approved HTTPS scheduler under **Settings → Konnect → Call scheduling URL**. Until then, booking leads to a call request via Contact. Service buttons also preselect the visitor's service in the fallback form. WordPress labels saved requests and notification emails so the team can follow up. Verify the scheduling destination and a real staging enquiry before going live.
 

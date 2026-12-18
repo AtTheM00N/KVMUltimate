@@ -1,6 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 require_once __DIR__ . '/site-shell.php';
+require_once __DIR__ . '/landing.php';
 
 function konnect_uses_approved_home() {
     return is_front_page() && function_exists('kvm_studio_defaults')
@@ -45,6 +46,10 @@ add_action('wp_enqueue_scripts', function () {
     if (is_front_page() && !empty($manifest['src/main.js']['file'])) {
         wp_enqueue_script_module('konnect-motion', $url . '/assets/dist/' . $manifest['src/main.js']['file'], [], null);
     }
+    if (!is_front_page()) {
+        wp_enqueue_style('konnect-directory', $url . '/assets/directory.css', ['konnect-editorial'], filemtime(__DIR__ . '/assets/directory.css'));
+        wp_enqueue_style('konnect-pages', $url . '/assets/pages.css', ['konnect-directory'], filemtime(__DIR__ . '/assets/pages.css'));
+    }
 });
 add_action('wp_head', function () {
     echo '<script>document.documentElement.classList.add("js");</script>';
@@ -52,8 +57,6 @@ add_action('wp_head', function () {
 add_action('wp_head', function () {
     echo '<meta name="theme-color" content="#141115">';
     if (!has_site_icon()) echo '<link rel="icon" type="image/webp" href="' . esc_url(get_theme_file_uri('/assets/konnect-logo.webp')) . '">';
-    if (is_singular('kvm_project') && get_post_meta(get_the_ID(), '_kvm_placeholder', true)) echo '<meta name="robots" content="noindex,nofollow">';
-    if (is_front_page()) echo '<meta name="description" content="Konnect Vision Media brings social media, design, SEO and lead generation together to help your brand find its voice. Let’s talk about your next project.">';
 });
 add_action('template_redirect', function () {
     // The homepage chapter renders the enquiry form dynamically, so its nonce must not be cached.

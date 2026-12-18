@@ -27,7 +27,7 @@ function kvm_featured_seo_case_study() {
         'posts_per_page' => 1,
         'has_password' => false,
         'orderby' => ['menu_order' => 'ASC', 'date' => 'DESC'],
-        'tax_query' => [['taxonomy' => 'kvm_service', 'field' => 'slug', 'terms' => 'seo']],
+        'tax_query' => [['taxonomy' => 'kvm_service', 'field' => 'slug', 'terms' => ['seo', 'seo-organic-growth', 'ecommerce-seo']]],
         'meta_query' => [
             ['key' => '_kvm_results_verified', 'value' => '1'],
             ['key' => '_kvm_results', 'value' => '', 'compare' => '!='],
@@ -82,7 +82,7 @@ function kvm_work_index($limit = 0) {
         }
     }
     natcasesort($services);
-    $case_study = !$limit && (!$filter || $filter === 'seo') ? kvm_featured_seo_case_study() : null;
+    $case_study = !$limit && !$filter ? kvm_featured_seo_case_study() : null;
     ob_start();
     if (count($services) > 1 || $filter) : ?>
         <nav class="work-filters" aria-label="Filter projects by service">
@@ -118,7 +118,7 @@ function kvm_work_index($limit = 0) {
             <?php endforeach; ?>
           </ul>
         </section>
-    <?php elseif (!$case_study) : ?>
+    <?php elseif (!$case_study && ($filter || !kvm_has_public_reports())) : ?>
         <p class="empty-state"><?php echo $filter ? 'No work has been published for this service yet.' : 'New work is being prepared.'; ?>
           <?php if ($filter) : ?><a href="<?php echo esc_url($work_url); ?>">See all work</a>.<?php endif; ?>
         </p>
@@ -146,7 +146,7 @@ function kvm_project_detail() {
     $id = get_the_ID(); ob_start();
     if (post_password_required($id)) return ob_get_clean();
     $is_demo = (bool) get_post_meta($id, '_kvm_placeholder', true);
-    $is_seo = !$is_demo && has_term('seo', 'kvm_service', $id);
+    $is_seo = !$is_demo && has_term(['seo', 'seo-organic-growth', 'ecommerce-seo'], 'kvm_service', $id);
     if ($is_demo) echo '<p class="preview-notice">Original Konnect design study. Illustrative work, not a client commission.</p>';
     if ($is_seo && has_excerpt($id)) echo '<p class="seo-case-summary">' . esc_html(get_post_field('post_excerpt', $id)) . '</p>';
     if (has_post_thumbnail($id) || !$is_seo) {
@@ -173,6 +173,16 @@ function kvm_project_detail() {
     foreach (array_filter(array_map('absint', explode(',', get_post_meta($id, '_kvm_gallery', true)))) as $image) echo wp_get_attachment_image($image, 'large', false, ['loading' => 'lazy']);
     echo '</div>';
     if (!$is_demo) echo kvm_ad_slot('project');
+    if (!$is_demo) {
+        $terms = wp_get_post_terms($id, 'kvm_service', ['fields' => 'slugs']);
+        if (is_array($terms)) {
+            foreach ($terms as $slug) {
+                $page = kvm_landing_page($slug === 'seo' ? 'seo-organic-growth' : $slug);
+                if ($page) echo kvm_directory_row($page);
+            }
+        }
+        echo kvm_booking_link('', 'project-booking');
+    }
     echo '<div class="section-heading"><h2>More to explore.</h2><a class="text-link" href="' . esc_url(home_url('/work/')) . '">All work </a></div>';
     // Related projects exclude the current entry and respect public placeholder protection.
     $related = new WP_Query(['post_type' => 'kvm_project', 'post__not_in' => [$id], 'posts_per_page' => 2, 'orderby' => 'menu_order', 'order' => 'ASC']);

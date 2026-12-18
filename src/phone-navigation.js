@@ -11,6 +11,7 @@ export function watchPhoneNavigation() {
     if (!nav || !slot) return;
     observer?.disconnect();
     const links = [...nav.querySelectorAll('a')];
+    if (!links.length) return;
     const phone = slot.closest('.pq-phone');
     const motion = { mix: 0 };
     const measure = document.createElement('canvas').getContext('2d');
@@ -25,7 +26,7 @@ export function watchPhoneNavigation() {
       const viewportHeight = window.visualViewport?.height || innerHeight;
       // Hysteresis prevents repeated handoffs at the viewport boundary.
       const margin = docked ? 16 : 72;
-      const eligible = rect.top >= margin && rect.bottom <= viewportHeight - margin && rect.height >= 192;
+      const eligible = rect.top >= margin && rect.bottom <= viewportHeight - margin && rect.height >= 44 * links.length;
       const exposed = eligible && [rect.top + 8, rect.bottom - 8].every(y => {
         const hit = document.elementsFromPoint(rect.left + rect.width / 2, y).find(element => !nav.contains(element));
         return hit && phone.contains(hit);
@@ -41,15 +42,20 @@ export function watchPhoneNavigation() {
         });
       }
       const mix = motion.mix;
+      const available = document.documentElement.clientWidth;
       // Scrolling past an offscreen phone does not change the floating navigation.
       const geometry = mix === 0
-        ? 'floating:' + innerWidth + ':' + viewportHeight
+        ? 'floating:' + available + ':' + viewportHeight
         : [mix, rect.left, rect.top, rect.width, rect.height, innerWidth, viewportHeight].join(':');
       if (geometry === lastGeometry) return;
       lastGeometry = geometry;
-      measure.font = '500 14px "Clash Grotesk"';
-      const floatingWidth = Math.min(344, innerWidth - 32);
-      const floating = { left: (innerWidth - floatingWidth) / 2, top: mobile ? viewportHeight - 72 : 20, width: floatingWidth, height: 52 };
+      const fontSize = innerWidth < 380 ? 12 : 14;
+      measure.font = '500 ' + fontSize + 'px "Clash Grotesk"';
+      const floatingWidth = Math.min(520, available - (available < 420 ? 8 : 32));
+      const widths = links.map(link => measure.measureText(link.textContent).width);
+      const space = (floatingWidth - 8 - widths.reduce((a, b) => a + b, 0)) / links.length;
+      const row = rect.height / links.length;
+      const floating = { left: (available - floatingWidth) / 2, top: mobile ? viewportHeight - 72 : 20, width: floatingWidth, height: 52 };
       const blend = (a, b) => a + (b - a) * mix;
       Object.assign(nav.style, {
         left: `${blend(floating.left, rect.left)}px`, top: `${blend(floating.top, rect.top)}px`,
@@ -61,22 +67,25 @@ export function watchPhoneNavigation() {
       });
       nav.style.setProperty('--nav-tint', String(.55 * (1 - mix)));
       const layout = mobile ? (mix >= .5 ? 1 : 0) : mix;
+      let x = 4;
       links.forEach((link, i) => {
         Object.assign(link.style, {
-          left: `${(floatingWidth - 16) / 4 * i * (1 - layout) + 8 * (1 - layout)}px`,
-          top: `${blend(0, rect.height / 4 * i)}px`,
-          width: `${blend((floatingWidth - 16) / 4, rect.width)}px`,
-          height: `${blend(50, rect.height / 4)}px`,
-          fontSize: `${blend(14, mobile ? 28 : 32)}px`,
-          paddingLeft: `${blend(((floatingWidth - 16) / 4 - measure.measureText(link.textContent).width) / 2, 16)}px`,
-          borderBottomColor: i < 3 ? `rgba(255,255,255,${.18 * mix})` : 'transparent',
+          left: `${x * (1 - layout)}px`,
+          top: `${blend(0, row * i)}px`,
+          width: `${blend(widths[i] + space, rect.width)}px`,
+          height: `${blend(50, row)}px`,
+          fontSize: `${blend(fontSize, Math.min(30, rect.width / 5.5))}px`,
+          paddingLeft: `${blend(Math.max(0, space / 2), 16)}px`,
+          borderBottomColor: i < links.length - 1 ? `rgba(255,255,255,${.18 * mix})` : 'transparent',
         });
+        x += widths[i] + space;
       });
       nav.classList.toggle('is-docked', mix > .99);
     };
     function schedule() { if (!frame) frame = requestAnimationFrame(render); }
     const resize = new ResizeObserver(schedule);
     resize.observe(slot);
+    resize.observe(document.documentElement);
     // The preceding ThreeUI sheet can cover the phone while its rect is in view.
     // Track its animated exit as well as native scrolling before docking.
     const visibility = new IntersectionObserver(([entry]) => {

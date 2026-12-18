@@ -1,5 +1,21 @@
 # Konnect Vision Media
 
+## Full website
+
+The [structural plan](docs/structural-redesign-plan.md) maps six service hubs, 14 specialist pages, five sectors, case studies and articles to their intended search destinations. The [editor guide](docs/editor-guide.md) covers content ownership and publication. Try `/services/digital-marketing/`, `/industries/healthcare/` and `/blog/` in the local preview.
+
+For an existing local installation, back up the database, stop the preview, run `npm run migrate:client` and restart with `npm run dev`. The migration reports which pages it created, upgraded or preserved. It upgrades unchanged starter service pages and keeps editor changes. A fresh installation uses the same directory setup automatically.
+
+On existing WordPress staging, install the matching plugin and theme together, back up the database and run the following from the WordPress root.
+
+```sh
+wp eval 'foreach (["kvm_migrate_services", "kvm_migrate_client_content", "kvm_migrate_directory"] as $fn) { $r = $fn(); if (is_wp_error($r)) WP_CLI::error($r->get_error_message()); print_r($r); }'
+```
+
+Production and staging create the new specialty pages, industry pages, Insights index and guides as drafts. Review copy and publish parents before children. Full case studies remain drafts in all environments. The existing campaign remains separate from the main navigation.
+
+The Vercel preview runs `node scripts/export-vercel.mjs` after the build. It previews the expanded site, blocks indexing and replaces submission forms with a notice. The live site needs WordPress at its own HTTPS origin. Follow the [launch checklist](docs/launch-checklist.md), including search visibility, email and booking settings. WordPress serves its public XML index at `/wp-sitemap.xml` when indexing is enabled.
+
 ## Current design
 
 The WordPress homepage uses the design approved on Vercel and tracked at `3fba241`: the Bespoke Stencil wordmark, floating card hero, red phone sequence, scroll-driven carousel and red contact finale. WordPress supplies the chapter content, original artwork and project links. Clash Grotesk and General Sans serve supporting headings and body copy.
@@ -16,7 +32,7 @@ npm run build
 npm run dev
 ```
 
-Open http://127.0.0.1:9400/. WordPress Playground downloads WordPress/PHP on first boot and stores private development data in ignored `.local/`. The server binds to loopback. The local defaults are `admin` / `password`; never use those credentials publicly. The preview seeds eight editable pages and three clearly labelled original design studies. They are excluded from production listings and publishing.
+Open http://127.0.0.1:9400/. WordPress Playground downloads WordPress/PHP on first boot and stores private development data in ignored `.local/`. The server binds to loopback. The local defaults are `admin` / `password`. Never use those credentials publicly. The preview includes the expanded directory and three clearly labelled original design studies. The studies are excluded from production listings and publishing.
 
 Start preview and isolated verification sequentially on a fresh machine so their first downloads do not compete for the same Playground cache archive.
 

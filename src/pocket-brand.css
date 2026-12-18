@@ -349,3 +349,80 @@ html, body {
   background: radial-gradient(ellipse at 78% 39%, rgba(117, 30, 50, .17), transparent 60%),
               radial-gradient(ellipse at 12% 82%, rgba(84, 90, 104, .12), transparent 52%);
 }
+html:not(.konnect-ready) .konnect-links { visibility: hidden; }
+#root .pq-loader-header { visibility: hidden; }
+#root .konnect-positioning {
+  position: absolute;
+  z-index: 4;
+  top: 5.65rem;
+  inset-inline: 1.25rem;
+  width: fit-content;
+  max-width: 52ch;
+  margin: auto;
+  text-align: center;
+  color: #ede5e3;
+  font: 500 clamp(.95rem, 1.25vw, 1.2rem)/1.35 'General Sans', sans-serif;
+  text-wrap: balance;
+  pointer-events: none;
+}
+@media (max-width: 768px) {
+  #root [class*='_hero_bwga5_'] > [class*='_nav_bwga5_'] { height: 3.5rem !important; padding: 0 !important; }
+  #root [class*='_hero_bwga5_'] > h1 { margin-top: 1rem !important; }
+  #root .konnect-positioning { top: calc(5.25rem + min(14vw, 3.9rem)); max-width: 35ch; font-size: .95rem; }
+}
+.konnect-links.is-managed a { min-height: 44px; }
+.konnect-approved-chrome .booking-link { background: #9f0808; }
+#root .konnect-services > h2 { margin-bottom: 1rem; }
+.konnect-offer { font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.5; max-width: 44ch; margin: 0 0 3rem; }
+.konnect-approved-testimonials { background: transparent; }
+.konnect-directory {
+  width: min(90vw, 76rem);
+  margin-inline: auto;
+  font: 400 1rem/1.5 'General Sans', sans-serif;
+  color: white;
+}
+.konnect-client-voices .konnect-directory { width: 100%; }
+.konnect-service-group { padding-bottom: 1.65rem; min-width: 0; }
+.konnect-service-group .konnect-service { padding-bottom: .75rem; }
+.kvm-specialties { display: flex; gap: 0 1.25rem; flex-wrap: wrap; }
+.kvm-specialties a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffada5;
+  font: 500 1rem/1.4 'General Sans', sans-serif;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.kvm-specialties a:hover { color: white; }
+.konnect-directory > div {
+  border-top: 1px solid #fff4;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 2rem;
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.konnect-directory h2 { margin: 0; font-size: clamp(2.2rem, 4vw, 4rem); letter-spacing: -.045em; line-height: 1.05; }
+.konnect-directory a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-block: .8rem;
+  text-decoration: none;
+  color: #f9f3f3;
+  font: 500 clamp(1.25rem, 2.35vw, 2.2rem)/1.2 'Clash Grotesk', sans-serif;
+  letter-spacing: -.03em;
+}
+.konnect-directory a + a { border-top: 1px solid #fff3; }
+.konnect-proof p { margin: 0 0 .9rem; line-height: 1.5; font-size: 1.1rem; text-align: left; }
+.konnect-proof p:first-child { color: #ff9385; font-weight: 600; }
+.konnect-directory a span, .konnect-directory a:hover, .konnect-home-footer a:hover { color: #ff7868; }
+.konnect-home-footer { position: relative; background: #100d0f; padding: 3rem 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+.konnect-home-footer :is(nav, div) { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.konnect-home-footer a { color: white; font-size: 1rem; line-height: 2.5; text-decoration: none; }
+@media(max-width:900px) {
+  .konnect-home-footer { padding-bottom: 7rem; }
+  .konnect-directory > div { grid-template-columns: 1fr; gap: 1rem; }
+  .konnect-links:not(.is-managed) { gap: .5rem; padding-inline: .6rem; justify-content: space-evenly; font-size: clamp(11px, 3vw, 14px); }
+}

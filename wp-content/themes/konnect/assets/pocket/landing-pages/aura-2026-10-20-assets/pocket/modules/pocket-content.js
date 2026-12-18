@@ -112,14 +112,24 @@ export function PocketMagic() {
     'aria-labelledby': 'pq-magic-title',
     children: [
       h('h2', { id: 'pq-magic-title', children: chapter?.heading || 'What we do' }),
+      h('p', { className: 'konnect-offer', children: chapter?.copy || 'We help Indian businesses shape their brand, reach customers and manage the enquiries that follow.' }),
       h('div', {
         className: 'konnect-services-grid',
-        children: services.map(service => hs('a', {
-          className: 'konnect-service',
-          href: service.url,
+        children: services.map(service => hs('article', {
+          className: 'konnect-service-group',
           children: [
-            h('h3', { children: service.title }),
-            h('p', { children: service.copy }),
+            hs('a', {
+              className: 'konnect-service',
+              href: service.url,
+              children: [
+                h('h3', { children: service.title }),
+                h('p', { children: service.copy }),
+              ],
+            }),
+            service.specialties?.length > 0 && h('div', {
+              className: 'kvm-specialties',
+              children: service.specialties.map(child => h('a', { href: child.url, children: child.title }, child.url)),
+            }),
           ],
         }, service.slug)),
       }),

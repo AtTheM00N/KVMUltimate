@@ -31,6 +31,10 @@
         if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         select(index, true);
+        if (window.matchMedia('(max-width: 899px)').matches && panels[index].getBoundingClientRect().top > window.innerHeight * .45) {
+          panels[index].focus({ preventScroll: true });
+          panels[index].scrollIntoView({ block: 'start' });
+        }
       });
       tab.addEventListener('keydown', event => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

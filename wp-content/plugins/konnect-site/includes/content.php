@@ -5,7 +5,7 @@ function kvm_register_content() {
     register_post_type('kvm_project', [
         'labels' => ['name' => 'Projects', 'singular_name' => 'Project', 'add_new_item' => 'Add project'],
         'public' => true, 'show_in_rest' => true, 'menu_icon' => 'dashicons-portfolio',
-        'has_archive' => false, 'rewrite' => ['slug' => 'project'],
+        'has_archive' => false, 'rewrite' => ['slug' => 'work', 'with_front' => false],
         'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'custom-fields'],
     ]);
     register_taxonomy('kvm_service', 'kvm_project', ['label' => 'Services', 'public' => true, 'show_in_rest' => true, 'hierarchical' => true, 'rewrite' => false]);

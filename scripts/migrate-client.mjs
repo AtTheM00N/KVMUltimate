@@ -9,7 +9,9 @@ try {
     if (is_wp_error($services)) throw new Exception($services->get_error_message());
     $content = function_exists('kvm_migrate_client_content') ? kvm_migrate_client_content() : [];
     if (is_wp_error($content)) throw new Exception($content->get_error_message());
-    echo wp_json_encode(['services' => $services, 'content' => $content]);
+    $directory = kvm_migrate_directory();
+    if (is_wp_error($directory)) throw new Exception($directory->get_error_message());
+    echo wp_json_encode(['services' => $services, 'content' => $content, 'directory' => $directory]);
   ` });
   console.log(response.text);
 } finally {

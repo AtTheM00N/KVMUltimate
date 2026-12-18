@@ -13,6 +13,7 @@ const output = path.join(run, 'build');
 const options = await siteOptions(0);
 Object.assign(options.blueprint.steps[0].consts, {
   WP_ENVIRONMENT_TYPE: 'production',
+  KVM_STATIC_PREVIEW: true,
   WP_DEBUG: false,
   WP_DEBUG_LOG: false,
 });
@@ -56,12 +57,12 @@ async function save(file, contents) {
 
 try {
   const coreAssets = new Set();
-  const catalog = await server.playground.run({ code: "<?php require '/wordpress/wp-load.php'; echo wp_json_encode(array_keys(kvm_service_catalog()));" });
-  const pages = [
-    '/', '/work/', '/services/', ...JSON.parse(catalog.text).map(slug => '/services/' + slug + '/'),
-    '/about/', '/contact/', '/campaign/',
-    '/privacy/', '/cookie-preferences/', '/missing-page/',
-  ];
+  const catalog = await server.playground.run({ code: `<?php
+    require '/wordpress/wp-load.php';
+    $pages = get_posts(['post_type' => ['page','post','kvm_project'], 'post_status' => 'publish',
+        'has_password' => false, 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC']);
+    echo wp_json_encode(array_map(static fn($page) => wp_parse_url(get_permalink($page), PHP_URL_PATH), $pages));` });
+  const pages = [...new Set(['/', ...JSON.parse(catalog.text), '/missing-page/'])];
   for (const route of pages) {
     const response = await fetch(origin + route);
     const missing = route === '/missing-page/';

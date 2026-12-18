@@ -1,6 +1,12 @@
 <?php
 if (!defined('ABSPATH')) exit;
-function kvm_services() { return array_column(kvm_service_catalog(), 'name'); }
+function kvm_services() {
+    $names = array_column(kvm_service_catalog(), 'name');
+    foreach (kvm_specialties() as $slug => $entry) {
+        if (kvm_landing_page($slug)) $names[] = $entry['name'];
+    }
+    return $names;
+}
 function kvm_normalize_service($name) {
     $legacy = ['Social media marketing' => 'Digital Marketing', 'Graphic design' => 'Branding & Creative', 'SEO' => 'SEO & Organic Growth', 'Lead generation' => 'Performance Marketing'];
     return $legacy[$name] ?? $name;
@@ -100,7 +106,11 @@ function kvm_process_enquiry($raw) {
         $sent = wp_mail($recipient, $subject . $values['service'], implode("\n\n", array_map(function ($key) use ($values) { return ucfirst($key) . ': ' . $values[$key]; }, array_keys($values))), ['Reply-To: ' . sanitize_email($values['email'])]);
     }
     update_post_meta($post_id, '_kvm_notification', $sent ? 'Accepted by mail transport' : 'Needs attention: notification not sent');
-    return ['success' => true, 'message' => kvm_enquiry_confirmation($request_call)];
+    $token = strtolower(wp_generate_password(32, false));
+    set_transient('kvm_form_receipt_' . $token, $request_call ? 'call' : 'enquiry', 5 * MINUTE_IN_SECONDS);
+    $page = kvm_public_page('contact/thank-you');
+    return ['success' => true, 'message' => kvm_enquiry_confirmation($request_call),
+        'receipt' => $token, 'redirect' => $page ? add_query_arg('enquiry_sent', $token, get_permalink($page)) : ''];
 }
 add_action('rest_api_init', function () {
     register_rest_route('konnect/v1', '/enquiries', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => function ($request) { return kvm_process_enquiry($request->get_params()); }]);
@@ -121,10 +131,7 @@ function kvm_handle_form() {
         set_transient('kvm_form_' . $key, ['values' => $values, 'errors' => array_merge($data['fields'] ?? [], ['general' => $result->get_error_message()])], 5 * MINUTE_IN_SECONDS);
         $return = add_query_arg('enquiry_state', $key, $return);
     } else {
-        $receipt_token = strtolower(wp_generate_password(32, false));
-        $kind = ($raw['request_kind'] ?? '') === 'call' ? 'call' : 'enquiry';
-        set_transient('kvm_form_receipt_' . $receipt_token, $kind, 5 * MINUTE_IN_SECONDS);
-        $return = add_query_arg('enquiry_sent', $receipt_token, $return);
+        $return = $result['redirect'] ?: add_query_arg('enquiry_sent', $result['receipt'], $return);
     }
     nocache_headers(); wp_safe_redirect($return . '#enquiry'); exit;
 }

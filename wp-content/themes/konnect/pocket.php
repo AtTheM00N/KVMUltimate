@@ -47,6 +47,7 @@ remove_filter('render_block_konnect/testimonials', $capture_testimonials);
 if ($testimonials !== '') $static_content = str_replace($testimonials, '', $static_content);
 
 $links = [
+    'intro' => kvm_studio_intro_copy($chapters['intro']['copy']),
     'booking' => kvm_booking_url(),
     'serviceCards' => kvm_studio_services((array) ($chapters['services']['serviceCopy'] ?? [])),
 ];
@@ -66,18 +67,21 @@ $contact = '<dialog id="konnect-contact" aria-labelledby="konnect-contact-title"
     . esc_html($chapters['contact']['heading']) . '</h2>' . kvm_form()
     . do_blocks('<!-- wp:konnect/business-contact /-->') . '</dialog>';
 
-$fallback = '<main id="konnect-fallback"><nav aria-label="Main navigation">';
-foreach (['Work' => '/work/', 'Services' => '/services/', 'Studio' => '/about/', 'Contact' => '/contact/'] as $label => $url) {
-    $fallback .= '<a href="' . esc_url(home_url($url)) . '">' . esc_html($label) . '</a>';
+$navigation = '';
+foreach (konnect_navigation() as $url => $label) {
+    $navigation .= '<a href="' . esc_url($url) . '">' . esc_html($label) . '</a>';
 }
-$fallback .= '</nav><div id="konnect-content">' . $static_content . '</div></main>';
-$testimonials_markup = $testimonials !== '' ? '<div class="konnect-approved-testimonials" id="client-results">' . $testimonials . '</div>' : '';
+$chrome .= '<nav class="konnect-links" aria-label="Main navigation">' . $navigation . '</nav>';
+$fallback = '<main id="konnect-fallback"><nav aria-label="Main navigation">' . $navigation
+    . '</nav><div id="konnect-content">' . $static_content . '</div></main>';
+$testimonials_markup = '<div class="konnect-approved-testimonials">' . $testimonials . konnect_home_directory() . '</div>';
 ob_start();
 wp_footer();
-$foot = ob_get_clean();
+$foot = '<footer class="konnect-home-footer">' . konnect_footer_links()
+    . '<div><a href="/privacy/">Privacy</a><a href="/cookie-preferences/">Cookie preferences</a></div></footer>' . ob_get_clean();
 
 $document = file_get_contents(__DIR__ . '/assets/pocket/document.html');
-$document = preg_replace('~<title>.*?</title>~s', '<title>Konnect Vision Media — Creative direction. Digital presence.</title>', $document);
+$document = preg_replace('~<title>.*?</title>~s', str_contains($head, '<title>') ? '' : '<title>' . wp_get_document_title() . '</title>', $document);
 $document = preg_replace('~<(?:meta name="(?:description|theme-color)"|link rel="icon")[^>]+>~', '', $document);
 echo strtr($document, [
     '<!-- KONNECT_HEAD -->' => $head,

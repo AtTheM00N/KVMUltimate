@@ -1,3 +1,21 @@
+# Architecture decision — 2026-12-19
+
+## Inner page composition
+
+The front page retains its own layout and assets. WordPress loads `assets/directory.css` and `assets/pages.css` only away from the front page. The former sets the shared navigation, content width, type scale, detail sections and actions. The latter handles the service chooser, report comparisons, articles, forms and company pages. Changes to these layouts require no database migration.
+
+The inner pages share a maximum reading area of 86rem with fluid outer margins. Editorial rows pair a heading with a wider text column. The directory indexes align each description with the introduction. These arrangements stack at narrow widths. The service selector reserves space for the tallest panel on desktop to keep the choices stationary. The Work page displays reports together with each client's reporting period. Blocks with approved quotations or videos retain their existing controls.
+
+# Architecture decision — 2026-12-18
+
+## Search destinations and editorial ownership
+
+The [site map and query map](structural-redesign-plan.md) use hierarchical WordPress Pages for the Services and Industries trees, Posts for Insights and the existing Projects content type for case studies. Post URLs live under `/blog/` and project URLs under `/work/`. Old service URLs move to their published replacements. Existing project links under `/project/` redirect to their public equivalents.
+
+The plugin seeds editable content during setup or explicit migration. The theme renders an introduction and related links around the edited blocks. WordPress core supplies canonical links, title markup, robots handling and public XML sitemaps. The plugin supplies the search title, description, social tags, structured data and sitemap exclusions. Use a single metadata provider if introducing an SEO plugin.
+
+The approved homepage retains its interactive sequence with a server-rendered alternative. Both expose the same navigation and specialist destinations. The static exporter discovers public content from its own fresh preview installation. It has no submission backend and retains the preview indexing block. WordPress handles live enquiries. A successful submission produces a short-lived receipt. A direct visit to the receipt URL cannot confirm a submission or trigger a conversion.
+
 # Architecture decision — 2026-11-11
 
 > Current design update (13 November 2026): WordPress ownership and content interfaces below remain current; the homepage runtime is now editorial 2D, described in [editorial-2d.md](editorial-2d.md). The cinematic studio document is historical.

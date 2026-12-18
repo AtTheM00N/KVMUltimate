@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Konnect Site
  * Description: Portfolio content, enquiries, native blocks and consent-aware integrations for Konnect Vision Media.
- * Version: 5.0.0
+ * Version: 6.1.0
  * Requires PHP: 8.1
  */
 if (!defined('ABSPATH')) exit;
@@ -17,6 +17,12 @@ require_once __DIR__ . '/includes/blocks.php';
 require_once __DIR__ . '/includes/studio.php';
 require_once __DIR__ . '/includes/pages.php';
 require_once __DIR__ . '/includes/seed.php';
+require_once __DIR__ . '/includes/specialties.php';
+require_once __DIR__ . '/includes/markets.php';
+require_once __DIR__ . '/includes/landing-content.php';
+require_once __DIR__ . '/includes/directory-migration.php';
+require_once __DIR__ . '/includes/directory.php';
+require_once __DIR__ . '/includes/search.php';
 add_action('init', 'kvm_register_content');
 add_action('init', 'kvm_register_blocks');
 add_action('enqueue_block_editor_assets', function () {

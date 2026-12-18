@@ -93,14 +93,22 @@ function kvm_public_service_page($slug) {
     return $page && $page->post_status === 'publish' && $page->post_password === '' ? $page : null;
 }
 
-// Keep a published legacy page available. A fresh installation redirects old links.
-add_action('template_redirect', function () {
-    if (!is_404()) return;
-    global $wp;
-    $legacy = ['services/social-media-marketing' => 'digital-marketing', 'services/graphic-design' => 'branding-creative',
+function kvm_previous_services() {
+    return ['services/social-media-marketing' => 'social-media-management', 'services/graphic-design' => 'graphic-design',
         'services/seo' => 'seo-organic-growth', 'services/lead-generation' => 'performance-marketing'];
-    $slug = $legacy[trim($wp->request, '/')] ?? '';
-    if ($slug && ($page = kvm_public_service_page($slug))) {
+}
+
+// Keep old content in the editor. Redirect only once its replacement is public.
+add_action('template_redirect', function () {
+    if (is_preview() || (!is_404() && !is_page_template('service-detail'))) return;
+    global $wp;
+    $slug = kvm_previous_services()[trim($wp->request, '/')] ?? '';
+    if (!$slug) return;
+    $page = kvm_landing_page($slug);
+    if (!$page && is_404() && isset(kvm_specialties()[$slug])) {
+        $page = kvm_landing_page(kvm_specialties()[$slug]['parent']);
+    }
+    if ($page) {
         wp_safe_redirect(get_permalink($page), 301);
         exit;
     }
@@ -148,11 +156,12 @@ function kvm_service_sections($attributes = []) {
             <div class="services-menu-links">
               <?php if ($page) : ?>
                 <a class="services-menu-enquiry" data-service-detail href="<?php echo esc_url(get_permalink($page)); ?>"
-                   aria-label="<?php echo esc_attr('View service: ' . $service['name']); ?>">View service</a>
+                   aria-label="<?php echo esc_attr('Explore service: ' . $service['name']); ?>">Explore service</a>
               <?php else : ?>
                 <a class="services-menu-enquiry" href="<?php echo esc_url(kvm_booking_url($service['name'])); ?>">Book a call</a>
               <?php endif; ?>
             </div>
+            <?php echo kvm_specialty_links($slug); ?>
           </section>
         <?php endforeach; ?>
       </div>

@@ -200,6 +200,9 @@
     }
   },
   "customTemplates": [
+    { "name": "service-hub", "title": "Service hub", "postTypes": ["page"] },
+    { "name": "service-landing", "title": "Specialist service", "postTypes": ["page"] },
+    { "name": "industry", "title": "Industry", "postTypes": ["page"] },
     {
       "name": "service-detail",
       "title": "Service detail",

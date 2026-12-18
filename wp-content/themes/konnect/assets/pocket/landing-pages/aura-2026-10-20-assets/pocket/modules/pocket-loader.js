@@ -33,7 +33,7 @@ export function PocketLoader({getProgress,onTick,onDone,params={}}){
    if(next>last){last=next;setProgress(next)}
    if(complete&&finishedAt==null){finishedAt=now;setReady(true)}
    if(elapsed>10000&&!complete)setSlow(true);
-   if(elapsed>6000||exit.current||(!preview.current&&finishedAt!=null&&elapsed>=1200&&now-finishedAt>=250)){
+   if(elapsed>1800||exit.current||(!preview.current&&finishedAt!=null&&now-finishedAt>=100)){
     if(exitAt==null){exitAt=now;setLeaving(true)}
     const phase=Math.min(1,(now-exitAt)/(reduced?100:650));
     const p=callbacks.current.params;

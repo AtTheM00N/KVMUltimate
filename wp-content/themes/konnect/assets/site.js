@@ -89,6 +89,7 @@
         }
         status.textContent = result.message; form.reset(); status.focus();
         if (consent?.analytics && config.gtm) (window.dataLayer = window.dataLayer || []).push({ event: 'enquiry_success' });
+        if (result.redirect) window.location.assign(result.redirect);
       } catch { status.textContent = 'The connection was interrupted. Please try again. If the enquiry was received, we’ll let you know.'; status.focus(); }
       finally { button.disabled = false; form.removeAttribute('aria-busy'); }
     });
