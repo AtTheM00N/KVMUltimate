@@ -14,15 +14,15 @@ export function createFlexCarousel(stage, images) {
 
   const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   gl.clearColor(0, 0, 0, 0);
-  const cards = images.map((image, index) => ({
-    texture: new Texture(gl, { image, minFilter: gl.LINEAR_MIPMAP_LINEAR }),
-    size: [image.naturalWidth, image.naturalHeight],
-    color: index % 2 ? [0, 0, 0] : [143 / 255, 0, 0],
-  }));
+  const textures = new Map();
+  const cards = images.map(image => {
+    const src = image.currentSrc || image.src;
+    if (!textures.has(src)) textures.set(src, new Texture(gl, { image, minFilter: gl.LINEAR_MIPMAP_LINEAR }));
+    return textures.get(src);
+  });
   const card = uniforms({
-    tMap: cards[0].texture, uRect: [0, 0, 1, 1], uResolution: [1, 1],
-    uSize: [1, 1], uImage: [1, 1], uRadius: 1, uAlpha: 1, uReady: 1, uShift: 0,
-    uDpr: 1, uPlaceholder: [0, 0, 0],
+    tMap: cards[0], uRect: [0, 0, 1, 1], uResolution: [1, 1],
+    uSize: [1, 1], uRadius: 1, uDpr: 1,
   });
   const target = new RenderTarget(gl, {
     width: 2, height: 2, depth: false, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR,
@@ -67,24 +67,23 @@ export function createFlexCarousel(stage, images) {
       target.setSize(Math.max(2, Math.floor(width * renderer.dpr)), Math.max(2, Math.floor(height * renderer.dpr)));
     }
 
-    const cardSize = Math.min(height * .72, width * .53);
-    const pitch = cardSize + clamp(width * .015, 10, 22);
+    const aspect = images[0].naturalWidth / images[0].naturalHeight;
+    const cardWidth = Math.min(height * .72 * aspect, width * .53);
+    const pitch = cardWidth + clamp(width * .022, 12, 32);
     // Keep the original squeeze during travel, easing back at each card.
-    const size = cardSize * (1 - .12 * Math.sin(Math.PI * (position % 1)));
+    const size = cardWidth * (1 - .12 * Math.sin(Math.PI * (position % 1)));
     const center = width / 2;
     const y = height * .47;
     card.uResolution.value = lens.uResolution.value = [width, height];
     card.uDpr.value = lens.uDpr.value = renderer.dpr;
-    card.uSize.value = [size, size];
+    card.uSize.value = [size, size / aspect];
+    card.uRadius.value = size * 14 / 345;
     let first = true;
     for (let i = 0; i < cards.length; i++) {
       const rel = (i - position) * pitch;
       if (Math.abs(rel) > center + size / 2 + 8) continue;
-      card.tMap.value = cards[i].texture;
-      card.uImage.value = cards[i].size;
-      card.uPlaceholder.value = cards[i].color;
-      card.uRect.value = [center + rel, y, size + 2, size + 2];
-      card.uShift.value = clamp(rel / width, -1, 1);
+      card.tMap.value = cards[i];
+      card.uRect.value = [center + rel, y, size + 2, size / aspect + 2];
       renderer.render({ scene: cardMesh, target, clear: first, frustumCull: false });
       first = false;
     }

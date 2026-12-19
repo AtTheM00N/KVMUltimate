@@ -1,12 +1,7 @@
 import {n as makeReact,t as makeJSX} from 'grail/jsx-runtime-B4RpOl0S.js';
-import {loadGameHeroes} from 'grail/pocket-card-art.js';
+import {cardFan} from 'grail/pocket-card-art.js';
 const {jsx:h,jsxs:hs}=makeJSX();
 const {useEffect,useRef,useState}=makeReact();
-const CAST=[
- {hero:'mage',name:"Search",role:"Search strategy",number:'II'},
- {hero:'knight',name:"Social",role:"Social direction",number:'I'},
- {hero:'bard',name:"Campaigns",role:"Campaign creative",number:'III'}
-];
 function Mark(){return hs('svg',{viewBox:'0 0 64 64',fill:'none','aria-hidden':true,children:[h('path',{fill:'currentColor',d:'M32 3 58 20 49 49 32 61 15 49 6 20Z'}),h('path',{fill:'#ffffff',d:'m32 12 8 15 14 3-14 5-8 16-8-16-14-5 14-3Z'}),h('path',{fill:'currentColor',d:'m32 24 5 7-5 9-5-9Z'})]})}
 export function PocketLoader({getProgress,onTick,onDone,params={}}){
  const root=useRef(null),callbacks=useRef({getProgress,onTick,onDone,params});
@@ -21,7 +16,7 @@ export function PocketLoader({getProgress,onTick,onDone,params={}}){
   const siblings=[...host.children].filter(el=>el!==root.current).map(el=>[el,el.inert]);
   siblings.forEach(([el])=>{el.inert=true});
   document.body.classList.add('pq-is-loading');
-  loadGameHeroes().then(()=>{artReady=true}).catch(()=>{});
+  Promise.all(Array.from(root.current.querySelectorAll('.pq-loader-portrait'),image=>image.decode())).then(()=>{artReady=true}).catch(()=>{});
   document.fonts.ready.then(()=>{fontReady=true});
   function tick(now){
    if(!alive)return;
@@ -50,7 +45,7 @@ export function PocketLoader({getProgress,onTick,onDone,params={}}){
   hs('header',{className:'pq-loader-header',children:[hs('div',{className:'pq-loader-brand',children:[h(Mark,{}),hs('span',{children:["KONNECT",h('br',{}),"STUDIO"]})]}),h('span',{className:'pq-loader-edition',children:"CREATIVE DIRECTION. DIGITAL PRESENCE."})]}),
   hs('div',{className:'pq-loader-main',children:[
    hs('div',{className:'pq-loader-copy',children:[h('p',{className:'pq-loader-eyebrow',children:"A NEW CONNECTION IS ON ITS WAY"}),hs('h2',{children:["Connecting",h('br',{}),'your ',h('em',{children:"ideas."})]}),h('p',{className:'pq-loader-intro',children:"Creative direction. Digital presence. A world built around your brand."}),hs('div',{className:'pq-loader-note','aria-hidden':true,children:[h('span',{children:'✦'}),h('span',{children:"A clear idea is where we start."})]})]}),
-   hs('div',{className:'pq-loader-gallery','aria-hidden':true,children:[h('div',{className:'pq-loader-orbit'}),...CAST.map((c,i)=>hs('div',{className:'pq-loader-portrait pq-loader-portrait-'+i,style:{'--arrival':i*90+'ms'},children:[hs('div',{className:'pq-loader-card-top',children:[h('span',{children:"KONNECT STUDY"}),h('span',{children:c.number})]}),h('div',{className:'pq-loader-arch'}),h('img',{src:window.__grailAsset('/heroes/'+c.hero+'.webp'),alt:'',decoding:'async',width:1024,height:1536}),hs('div',{className:'pq-loader-identity',children:[h('strong',{children:c.name}),h('span',{children:c.role})]})]},c.hero)),hs('div',{className:'pq-loader-caption',children:[h('span',{children:"ORIGINAL KONNECT STUDIES"}),h('span',{children:"VISION MEDIA"})]})]})
+   h('div',{className:'pq-loader-gallery','aria-hidden':true,children:cardFan(h,true)})
   ]}),
   hs('footer',{className:'pq-loader-footer',children:[
    hs('div',{className:'pq-loader-progress-head',children:[h('span',{role:'status','aria-live':'polite',children:slow&&!ready?'Taking a little longer…':ready?"Your studio is ready.":"Preparing the studio…"}),hs('span',{className:'pq-loader-percentage','aria-hidden':true,children:[String(progress).padStart(2,'0'),h('small',{children:' / 100'})]})]}),

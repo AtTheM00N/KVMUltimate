@@ -95,7 +95,28 @@ html,body{background:var(--kvm-black)!important;color:var(--kvm-white)!important
 .konnect-slideshow:not(.is-scroll-driven) .konnect-slide-track{padding:100px 6vw 40px}.konnect-slideshow:not(.is-scroll-driven) .konnect-slide{width:100%;height:auto;min-height:60svh;margin:0 0 32px;transform:none!important}
 @media(prefers-reduced-motion:reduce){.signal-pulse{animation:none;stroke-dasharray:none;opacity:.35}.pq-preview-card,.pq-preview-card img{transition:none!important}.konnect-slide{transform:none!important}}
 /* Shared ThreeUI atmosphere and an uninterrupted handoff into the black deck. */
-#root .pq-footer-hero{background:var(--kvm-black)!important}
+/* The SVG includes its own frame. Only position and rotate the cards here. */
+#root img:is(.pq-footer-hero,.pq-loader-portrait) {
+  height: auto;
+  aspect-ratio: 345 / 490;
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  border-radius: 4% / 2.85%;
+}
+#root img[class*='_s5photo_'] {
+  object-fit: contain !important;
+  background: none;
+  border-radius: 0;
+}
+#konnect-fallback .kvm-card-art img {
+  display: block;
+  height: auto;
+  max-width: min(100%, 16rem);
+  aspect-ratio: 345 / 490;
+  object-fit: contain;
+  margin: auto;
+}
 #root [class*='_nav_bwga5_']{grid-template-columns:1fr auto!important}
 @media(min-width:901px){.konnect-links{top:24px;left:50%;right:auto;transform:translateX(-50%)}}
 .pq-world.pq-world-compact{min-height:0!important;padding:28px 40px 64px!important;border-radius:0!important}

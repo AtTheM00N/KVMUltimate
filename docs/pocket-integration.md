@@ -14,6 +14,10 @@ No JavaScript, reduced motion, Save-Data, and detected startup failures expose t
 
 Source attribution supplied by ThreeUI: creator Aksonvady Phomhome; source https://pocket-quest.aura.build/. The canonical document also credits Grail / Denormalized for its original visual design and character artwork. Retain the supplied notices with redistributed source.
 
+## KVM identity card
+
+`src/kvm-monogram.js` holds the vector geometry traced from the header logo. All desktop hero cards share one black front texture and one burgundy back texture. The mobile hero, loader and contact fans, scrolling deck and static service cards use the same geometry exported as `kvm-card-front.svg` and `kvm-card-back.svg`. The six service captions remain HTML. Run `npm run build` and `npm run verify:assets` after editing the artwork or renderer.
+
 ## Symbol and typography refresh — 13 November 2026
 
 Six original connection marks replace the generated posters. Every mark uses a 512-unit square viewBox, 24-unit strokes, a common 80–432-unit working area, graphite lines and scarlet junctions. SVG sources remain in `design-source/artwork`; the build exports SVG and lossless 1024-square WebP textures. Legacy artwork filenames remain stable so existing theme-owned page images and flagged demo studies receive the new art without content migration. Owner-uploaded attachments are untouched.

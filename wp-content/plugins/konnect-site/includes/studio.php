@@ -40,6 +40,11 @@ function kvm_studio_picture($name, $id = 0, $mobile = 0, $priority = false, $cla
         $source = $mobile && wp_attachment_is_image($mobile) ? '<source media="(max-width:767px)" srcset="' . esc_url(wp_get_attachment_image_url($mobile, 'large')) . '">' : '';
         return '<picture class="' . esc_attr($class) . '">' . $source . wp_get_attachment_image($id, 'full', false, ['alt' => '', 'loading' => $priority ? 'eager' : 'lazy', 'fetchpriority' => $priority ? 'high' : 'auto']) . '</picture>';
     }
+    if (in_array($name, ['kvm-card-front', 'kvm-card-back'], true)) {
+        $src = kvm_studio_asset($name . '.svg');
+        $source = $mobile && wp_attachment_is_image($mobile) ? '<source media="(max-width:767px)" srcset="' . esc_url(wp_get_attachment_image_url($mobile, 'large')) . '">' : '';
+        return '<picture class="' . esc_attr($class) . ' kvm-card-art">' . $source . '<img src="' . esc_url($src) . '" width="345" height="490" alt="" loading="' . ($priority ? 'eager' : 'lazy') . '" decoding="async"></picture>';
+    }
     $has_mobile = in_array($name, ['intro', 'work', 'process', 'studio', 'contact'], true);
     $src = kvm_studio_asset($name . '.webp');
     $mobile_src = $mobile && wp_attachment_is_image($mobile) ? wp_get_attachment_image_url($mobile, 'large') : ($has_mobile ? kvm_studio_asset($name . '-mobile.webp') : $src);
@@ -107,7 +112,7 @@ function kvm_render_story_services($attributes) {
     $overrides = (array) ($attributes['serviceCopy'] ?? []);
     ob_start(); ?>
     <div class="studio-services">
-      <?php foreach (kvm_studio_services($overrides) as $service):
+      <?php foreach (kvm_studio_services($overrides) as $index => $service):
           $heading = $service['title'];
           $copy = $service['copy'];
           $url = $service['url'];
@@ -118,7 +123,7 @@ function kvm_render_story_services($attributes) {
               <h3><?php echo esc_html($heading); ?></h3>
               <?php if (is_string($copy) && trim($copy) !== ''): ?><p><?php echo esc_html($copy); ?></p><?php endif; ?>
             </div>
-            <?php echo kvm_studio_picture($service['image'], 0, 0, false, 'service-poster'); ?>
+            <?php echo kvm_studio_picture($index % 2 ? 'kvm-card-back' : 'kvm-card-front', 0, 0, false, 'service-poster'); ?>
           </a>
           <?php echo kvm_specialty_links($service['slug']); ?>
         </article>
@@ -141,7 +146,7 @@ function kvm_render_story_chapter($attributes) {
     ob_start(); ?>
     <section id="studio-<?php echo esc_attr($key); ?>" class="story-chapter chapter-<?php echo esc_attr($key); ?>" data-chapter="<?php echo esc_attr($key); ?>" aria-labelledby="title-<?php echo esc_attr($key); ?>">
       <?php
-      if ($key === 'intro') echo kvm_studio_picture('intro', $poster, $mobile, true, 'chapter-poster hero-field');
+      if ($key === 'intro') echo kvm_studio_picture('kvm-card-front', $poster, $mobile, true, 'chapter-poster hero-field');
       if ($key === 'studio' || ($key === 'process' && $poster)) echo kvm_studio_picture($key, $poster, $mobile, false, 'chapter-poster');
       ?>
       <div class="chapter-body">

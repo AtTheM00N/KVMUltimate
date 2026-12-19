@@ -1,5 +1,5 @@
 import {KonnectAtmosphere} from 'grail/konnect-slides.js';
-import {GAME_CARDS,drawGameCardFront,drawGameCardBack,loadGameHeroes} from 'grail/pocket-card-art.js';
+import {cardArt,cardFan} from 'grail/pocket-card-art.js';
 import {n as makeReact,t as makeJSX} from 'grail/jsx-runtime-B4RpOl0S.js';
 const {jsx:h,jsxs:hs}=makeJSX();
 const {useEffect,useRef,useState}=makeReact();
@@ -26,7 +26,6 @@ export function PocketFeature(){return hs('section',{className:'_voice_bknov_3 p
 export function PocketFooter(){
  const root=useRef(null);
  useEffect(()=>{const el=root.current;const observer=new IntersectionObserver(([v])=>el.classList.toggle('is-visible',v.isIntersecting),{threshold:.1});observer.observe(el);return()=>observer.disconnect();},[]);
- const cast=[{hero:'mage',name:"Search",role:"Search strategy",number:'II'},{hero:'knight',name:"Social",role:"Social direction",number:'I'},{hero:'bard',name:"Campaigns",role:"Campaign creative",number:'III'}];
  return hs('footer',{ref:root,id:'pocket-footer',className:'_footer_jyv7u_1 pq-footer','aria-labelledby':'pq-footer-title',children:[
   
   hs('div',{className:'pq-footer-main',children:[
@@ -37,26 +36,15 @@ export function PocketFooter(){
     h('a',{className:'pq-round-button pq-footer-play',href:window.konnectLinks?.booking||'/contact/?request=call#enquiry',children:h('span',{className:'pq-round-label',children:h('strong',{children:'Book a call'})})}),
     
    ]}),
-   hs('div',{className:'pq-footer-art',children:[
-    h('div',{className:'pq-footer-deck','aria-hidden':true,children:cast.map((c,i)=>hs('div',{className:'pq-footer-hero pq-footer-hero-'+i,children:[
-     hs('div',{className:'pq-footer-card-top',children:[h('span',{children:"KONNECT"}),h('span',{children:c.number})]}),
-     h('img',{className:'pq-footer-character',src:asset('/heroes/'+c.hero+'.webp'),alt:'',loading:'lazy',decoding:'async'}),
-     hs('div',{className:'pq-footer-card-name',children:[h('strong',{children:c.name}),h('span',{children:c.role})]})
-    ]},c.hero))}),
-    h('p',{className:'pq-footer-deck-caption',children:'Konnect poster studies'})
-   ]})
+   h('div',{className:'pq-footer-art',children:h('div',{className:'pq-footer-deck','aria-hidden':true,children:cardFan(h)})})
   ]}),
   
   hs('div',{className:'pq-footer-base',children:[h('button',{className:'pq-top','aria-label':"Konnect — back to top",onClick:()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),children:h('img',{src:asset('/Logo.svg'),alt:"Konnect"})}),h('span',{children:'© '+new Date().getFullYear()+' Konnect'}),h('a',{href:'/work/',children:"Explore our work"})]})
  ]});
 }
-function MobileGameCard({index,front}){
-  const ref=useRef(null);
-  useEffect(()=>{let alive=true;Promise.all([loadGameHeroes(),document.fonts.ready]).then(([heroes])=>{
-    if(!alive||!ref.current)return;const d=GAME_CARDS[index%GAME_CARDS.length];
-    if(front)drawGameCardFront(ref.current,d,heroes);else drawGameCardBack(ref.current,d);
-  });return()=>{alive=false;};},[index,front]);
-  return h('canvas',{ref,className:'pq-mobile-card pq-art-card '+(front?'face face-'+index:'back back-'+index),'aria-hidden':true});
+function MobileGameCard({index,front}) {
+  return h('img',{src:cardArt(front),width:345,height:490,alt:'',
+    className:'pq-mobile-card pq-art-card '+(front?'face face-'+index:'back back-'+index)});
 }
 export function PocketMobileDeck(){return h('div',{className:'pq-mobile-deck','aria-hidden':true,children:[0,1,2,3,4,5].map(index=>h(MobileGameCard,{index,front:index===1||index===4},index))})}
 

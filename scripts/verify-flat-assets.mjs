@@ -48,6 +48,20 @@ for (const pathname of new Set(Object.values(pack.modules))) {
   assert.ok((await readFile(pathname.slice(1))).byteLength > 0);
 }
 const content = await readFile(`${packagePath}/modules/pocket-content.js`, 'utf8');
+for (const file of ['pocket-card-art.js', 'kvm-monogram.js']) {
+  assert.equal(await readFile(`${packagePath}/modules/${file}`, 'utf8'), await readFile(`src/${file}`, 'utf8'), `Bundled card source matches ${file}`);
+}
+const cards = ['front', 'back'].map(side => `/${base}/studio/kvm-card-${side}.svg`);
+for (const card of cards) {
+  const {width,height} = await sharp(card.slice(1)).metadata();
+  assert.equal(width / height, 345 / 490);
+}
+for (const hero of ['knight','ranger','mage','bard','rogue','paladin']) {
+  assert.ok(cards.includes(pack.assets['/heroes/' + hero + '.webp']));
+}
+assert.match(content, /cardFan\(h\)/);
+assert.match(content, /src:cardArt\(front\)/);
+pass('KVM front and back artwork, mobile deck and contact fan verified');
 assert.match(content, /konnectLinks\?\.booking/);
 assert.match(content, /konnectLinks\?\.serviceCards/);
 pass('Approved hero, logo, native cursor and booking links are built and self-hosted');

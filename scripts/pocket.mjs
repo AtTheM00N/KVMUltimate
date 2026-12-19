@@ -88,6 +88,48 @@ function adapt(code){
  }
  return code;
 }
+function adaptCardDeck(code, file) {
+  const replace = (source, value) => {
+    if (!code.includes(source)) throw Error('Card deck source boundary changed in ' + file);
+    code = code.replace(source, value);
+  };
+  const replaceUntil = (start, end, value) => {
+    const a = code.indexOf(start), b = code.indexOf(end, a + start.length);
+    if (a < 0 || b < 0) throw Error('Card deck source boundary changed in ' + file + ' at ' + start);
+    code = code.slice(0, a) + value + code.slice(b);
+  };
+  if (file.endsWith('/pocket-loader.js')) {
+    replace('import {loadGameHeroes}', 'import {cardFan}');
+    replaceUntil('const CAST=[', 'function Mark()', '');
+    replaceUntil("hs('div',{className:'pq-loader-gallery'", "\n  ]}),",
+      "h('div',{className:'pq-loader-gallery','aria-hidden':true,children:cardFan(h,true)})");
+    replace('loadGameHeroes().then', "Promise.all(Array.from(root.current.querySelectorAll('.pq-loader-portrait'),image=>image.decode())).then");
+  }
+  if (file.endsWith('/pocket-content.js')) {
+    replace('import {GAME_CARDS,drawGameCardFront,drawGameCardBack,loadGameHeroes}', 'import {cardArt,cardFan}');
+    replaceUntil('const cast=[', "return hs('footer'", '');
+    replaceUntil("hs('div',{className:'pq-footer-art'", "\n  ]}),",
+      "h('div',{className:'pq-footer-art',children:h('div',{className:'pq-footer-deck','aria-hidden':true,children:cardFan(h)})})");
+    replaceUntil('function MobileGameCard(', 'export function PocketMobileDeck()', `function MobileGameCard({index,front}) {
+  return h('img',{src:cardArt(front),width:345,height:490,alt:'',
+    className:'pq-mobile-card pq-art-card '+(front?'face face-'+index:'back back-'+index)});
+}
+`);
+  }
+  if (file.endsWith('/HomePage-SelUD7Yz.js')) {
+    // All orbiting meshes share two canvas textures, including during startup.
+    replace('drawGameCardBack,loadGameHeroes}', 'drawGameCardBack}');
+    replaceUntil('function ke(e){return new Promise', 'var Me=6.5', '');
+    replaceUntil('N=w.map(()=>{let e=A(ve*G', 'V=(e,t=!1)=>{let r=new S(e)', '');
+    replaceUntil('ae=N.map(e=>V(e,!0))', 'let ue=new v;',
+      'ae=V(drawGameCardFront(A(690,980)),!0),oe=V(drawGameCardBack(A(690,980)));ce(`spiral`,1).finish();');
+    replace('uTex:{value:ae[0]},uBack:{value:oe[0]}', 'uTex:{value:ae},uBack:{value:oe}');
+    replace('R.uTex.value=ae[ge(t)],R.uBack.value=oe[ge(t)],', '');
+    replace('cancelAnimationFrame(se),o(),t.removeEventListener', 'o(),t.removeEventListener');
+    replace('ae.forEach(e=>e.dispose()),oe.forEach(e=>e.dispose())', 'ae.dispose(),oe.dispose()');
+  }
+  return code;
+}
 for(const f of bundle.files){
  if(crypto.createHash('sha256').update(f.code).digest('hex')!==f.sha256)throw Error(f.path);
  if(!f.path.startsWith('public/'))continue;
@@ -111,8 +153,10 @@ for(const f of bundle.files){
  pack.css=pack.css.replaceAll('/landing-pages/aura-2026-10-20-assets/other/d1bf801ffb1a6096def70a7c.woff2','/wp-content/themes/konnect/assets/fonts/general-sans.woff2').replaceAll('/landing-pages/aura-2026-10-20-assets/other/4e40a135ca1cf92ac998da69.woff2','/wp-content/themes/konnect/assets/fonts/clash-grotesk.woff2');
  for(const [k,v] of Object.entries(pack.assets))pack.assets[k]=local(v);
  for(const [k,v] of Object.entries(pack.modules))pack.modules[k]=local(v);
- const art={knight:'social',ranger:'identity',bard:'lead',paladin:'process',mage:'search',rogue:'studio'};
- for(const [hero,poster] of Object.entries(art)){pack.assets['/heroes/'+hero+'.webp']='/wp-content/themes/konnect/assets/studio/'+poster+'.webp';pack.assets['/relics/'+hero+'.webp']=pack.assets['/heroes/'+hero+'.webp'];}
+ for(const [i,hero] of ['knight','ranger','mage','bard','rogue','paladin'].entries()){
+  const card='/wp-content/themes/konnect/assets/studio/kvm-card-'+(i%2?'back':'front')+'.svg';
+  pack.assets['/heroes/'+hero+'.webp']=pack.assets['/relics/'+hero+'.webp']=card;
+ }
  pack.assets['/Logo.svg']=root+'/konnect-logo.svg';pack.assets['/Fav.svg']='/wp-content/themes/konnect/assets/studio/mark.svg';
  pack.assets['/fonts/Switzer-Variable.woff2']='/wp-content/themes/konnect/assets/fonts/general-sans.woff2';
  pack.assets['/fonts/PPPangaia-Light.woff2']='/wp-content/themes/konnect/assets/fonts/clash-grotesk.woff2';
@@ -125,7 +169,12 @@ for(const f of bundle.files){
  if(f.path.endsWith('/pocket-content.js')){
  code=code.replaceAll("+' — '+d.hero", "");
  }
- if(f.path.endsWith('/pocket-card-art.js'))code=await fs.readFile('src/pocket-card-art.js','utf8');
+ if(f.path.endsWith('/pocket-card-art.js')){
+  code=await fs.readFile('src/pocket-card-art.js','utf8');
+  const modules=path.dirname(path.join(out,f.path.replace(/^public\//,'')));
+  await fs.mkdir(modules,{recursive:true});
+  await fs.copyFile('src/kvm-monogram.js',path.join(modules,'kvm-monogram.js'));
+ }
  if(f.path.endsWith('/pocket-content.js')){
  code=code.replaceAll('width:1024,height:1536','width:1024,height:1024').replaceAll("h('small',{children:'RELIC RUSH'})","h('small',{children:''})");
  }
@@ -141,7 +190,6 @@ for(const f of bundle.files){
  strip("h('p',{className:'pq-footer-eyebrow',children:\"HAVE SOMETHING IN MIND?\"}),");
  strip("hs('div',{className:'pq-footer-endnote',children:[h('p',{children:\"Creative direction. Digital presence.\"}),hs('p',{className:'pq-footer-release',children:[h('span',{children:\"A CREATIVE AND DIGITAL PARTNER.\"}),h('span',{children:\"Based in India.\"})]})]}),");
  code=code.replace("href:'#pocket-world',children:", "href:'/work/',children:");
- code=code.replace("hs('p',{className:'pq-footer-deck-caption',children:[h('span',{children:\"KONNECT STUDIES\"}),h('span',{'aria-hidden':true,children:'—'}),h('span',{children:\"ILLUSTRATIVE · NOT CLIENT WORK\"})]})", "h('p',{className:'pq-footer-deck-caption',children:'Konnect poster studies'})");
  const footerAction='h(RoundButton,{label:"Book a call",className:\'pq-footer-play\'})';
  if(!code.includes(footerAction))throw Error('ThreeUI footer action source boundary changed');
  code=code.replace(footerAction,"h('a',{className:'pq-round-button pq-footer-play',href:window.konnectLinks?.booking||'/contact/?request=call#enquiry',children:h('span',{className:'pq-round-label',children:h('strong',{children:'Book a call'})})})");
@@ -156,7 +204,7 @@ for(const f of bundle.files){
  strip('D&&(0,W.jsx)(ft,{label:"From idea to identity",chapter:``,tone:`light`,className:Q.s4colontitle}),');
  strip('V&&(0,W.jsx)(ft,{label:"From idea to identity",chapter:``,tone:`light`}),');
  }
- code=darkModule(code,f.path);
+ code=adaptCardDeck(darkModule(code,f.path),f.path);
  if(f.path.endsWith('/pocket-content.js')){
   const phoneSource=/function Phone\(\)\{[\s\S]*?\nexport function PocketFeature/;
   if(!phoneSource.test(code))throw Error('ThreeUI phone source boundary changed');

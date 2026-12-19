@@ -20,13 +20,8 @@ export const cardFragment = `#version 300 es
 precision highp float;
 uniform sampler2D tMap;
 uniform vec2 uSize;
-uniform vec2 uImage;
 uniform float uRadius;
-uniform float uAlpha;
-uniform float uReady;
-uniform float uShift;
 uniform float uDpr;
-uniform vec3 uPlaceholder;
 in vec2 vUv;
 in vec2 vLocal;
 out vec4 fragColor;
@@ -40,17 +35,10 @@ void main() {
   float sd = roundedBox(vLocal, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
   vec2 local = vLocal / uSize + 0.5;
-  float cardAspect = uSize.x / uSize.y;
-  float imageAspect = uImage.x / max(uImage.y, 1.0);
-  vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
-  vec2 uv = vec2(local.x, 1.0 - local.y);
-  uv = (uv - 0.5) * scale + 0.5;
-  uv.x += uShift * (1.0 - scale.x) * 0.5;
-  vec3 image = texture(tMap, uv).rgb;
-  vec3 color = mix(uPlaceholder, image, uReady);
-  float alpha = mask * uAlpha;
-  fragColor = vec4(color * alpha, alpha);
+  // Sample the entire portrait so the frame survives the lens pass.
+  vec4 image = texture(tMap, vec2(local.x, 1.0 - local.y));
+  float alpha = mask * image.a;
+  fragColor = vec4(image.rgb * alpha, alpha);
 }
 `;
 

@@ -2,7 +2,7 @@
   "version": 7,
   "kind": "2d-artwork",
   "posterCount": 6,
-  "totalBytes": 236550,
+  "totalBytes": 253142,
   "files": [
     {
       "file": "intro.svg",
@@ -56,13 +56,13 @@
     },
     {
       "file": "identity.svg",
-      "bytes": 717,
-      "sha256": "8584b5856b8cf09263e69dac0deeea5559b34dd81557533328c6d3e5144375bf"
+      "bytes": 680,
+      "sha256": "a318a08e6afcfa91b08417f6e36435a6b2d3a2b7bb4cc80d1345eb3bae0ebd1a"
     },
     {
       "file": "identity.webp",
-      "bytes": 11226,
-      "sha256": "77a9b464a25c767e856f378909dd2e91d69766e10858a50a4e891048ee3d1a96"
+      "bytes": 26110,
+      "sha256": "fb2de3764a93cb954951f7cee23c98eb8814c71311a05d4c389e6c6565816b76"
     },
     {
       "file": "search.svg",
@@ -143,6 +143,16 @@
       "file": "contact-mobile.webp",
       "bytes": 7694,
       "sha256": "236a3b96cb0a7ca5670f3efd3a2e955d5cc450793014d675afcbdae4ab4fcbe8"
+    },
+    {
+      "file": "kvm-card-front.svg",
+      "bytes": 878,
+      "sha256": "b998841fedc817db09f38ebaf45f1e23b20b4896048b8a99b75c508f01d60d90"
+    },
+    {
+      "file": "kvm-card-back.svg",
+      "bytes": 867,
+      "sha256": "3b4efaf03818989f39f9a1512b9c64d62acf9d9d6dce1ec74f3452d5542d721e"
     },
     {
       "file": "mark.svg",

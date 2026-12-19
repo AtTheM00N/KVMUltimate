@@ -17,13 +17,8 @@ void main() {
 precision highp float;
 uniform sampler2D tMap;
 uniform vec2 uSize;
-uniform vec2 uImage;
 uniform float uRadius;
-uniform float uAlpha;
-uniform float uReady;
-uniform float uShift;
 uniform float uDpr;
-uniform vec3 uPlaceholder;
 in vec2 vUv;
 in vec2 vLocal;
 out vec4 fragColor;
@@ -37,17 +32,10 @@ void main() {
   float sd = roundedBox(vLocal, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
   vec2 local = vLocal / uSize + 0.5;
-  float cardAspect = uSize.x / uSize.y;
-  float imageAspect = uImage.x / max(uImage.y, 1.0);
-  vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
-  vec2 uv = vec2(local.x, 1.0 - local.y);
-  uv = (uv - 0.5) * scale + 0.5;
-  uv.x += uShift * (1.0 - scale.x) * 0.5;
-  vec3 image = texture(tMap, uv).rgb;
-  vec3 color = mix(uPlaceholder, image, uReady);
-  float alpha = mask * uAlpha;
-  fragColor = vec4(color * alpha, alpha);
+  // Sample the entire portrait so the frame survives the lens pass.
+  vec4 image = texture(tMap, vec2(local.x, 1.0 - local.y));
+  float alpha = mask * image.a;
+  fragColor = vec4(image.rgb * alpha, alpha);
 }
 `,ct=`#version 300 es
 in vec2 position;
@@ -124,4 +112,4 @@ void main() {
 
   fragColor = color * uSceneAlpha;
 }
-`,$=(e,t,n)=>Math.max(t,Math.min(n,e)),ut=e=>Object.fromEntries(Object.entries(e).map(([e,t])=>[e,{value:t}]));function dt(e,t){let n=document.createElement(`canvas`);n.setAttribute(`aria-hidden`,`true`);let r=n.getContext(`webgl2`,{alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1});if(!r)throw Error(`Flex Carousel needs WebGL 2`);let i=new ie({canvas:n,alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1});r.clearColor(0,0,0,0);let a=t.map((e,t)=>({texture:new Z(r,{image:e,minFilter:r.LINEAR_MIPMAP_LINEAR}),size:[e.naturalWidth,e.naturalHeight],color:t%2?[0,0,0]:[143/255,0,0]})),o=ut({tMap:a[0].texture,uRect:[0,0,1,1],uResolution:[1,1],uSize:[1,1],uImage:[1,1],uRadius:1,uAlpha:1,uReady:1,uShift:0,uDpr:1,uPlaceholder:[0,0,0]}),s=new rt(r,{width:2,height:2,depth:!1,minFilter:r.LINEAR_MIPMAP_LINEAR,magFilter:r.LINEAR}),c=ut({tScene:s.texture,uResolution:[1,1],uDpr:1,uCenter:[0,0],uHalf:[1,1],uAngle:0,uExponent:2,uInner:60,uOuter:80,uFlow:0,uCurl:0,uDispersion:0,uStrength:1,uSceneAlpha:1}),l=new M(r,{vertex:ot,fragment:st,uniforms:o,transparent:!0,depthTest:!1,depthWrite:!1});l.setBlendFunc(r.ONE,r.ONE_MINUS_SRC_ALPHA);let u=new M(r,{vertex:ct,fragment:lt,uniforms:c,depthTest:!1,depthWrite:!1});if(![l,u].every(e=>r.getProgramParameter(e.program,r.LINK_STATUS)))throw r.getExtension(`WEBGL_lose_context`)?.loseContext(),Error(`Flex Carousel shaders failed to link`);let d=new J(r,{geometry:new it(r),program:l}),f=new J(r,{geometry:new at(r),program:u});e.append(n);let p=0,m=0,h=0,g=0,_=!1;function v(){if(g=0,_||r.isContextLost())return;let t=e.clientWidth,n=e.clientHeight;if(!t||!n)return;(t!==p||n!==m)&&(p=t,m=n,i.dpr=Math.min(devicePixelRatio||1,1.75,Math.sqrt(45e5/(p*m))),i.setSize(p,m),s.setSize(Math.max(2,Math.floor(p*i.dpr)),Math.max(2,Math.floor(m*i.dpr))));let l=Math.min(m*.72,p*.53),u=l+$(p*.015,10,22),v=l*(1-.12*Math.sin(h%1*Math.PI)),y=p/2,b=m*.47;o.uResolution.value=c.uResolution.value=[p,m],o.uDpr.value=c.uDpr.value=i.dpr,o.uSize.value=[v,v];let x=!0;for(let e=0;e<a.length;e++){let t=(e-h)*u;Math.abs(t)>y+v/2+8||(o.tMap.value=a[e].texture,o.uImage.value=a[e].size,o.uPlaceholder.value=a[e].color,o.uRect.value=[y+t,b,v+2,v+2],o.uShift.value=$(t/p,-1,1),i.render({scene:d,target:s,clear:x,frustumCull:!1}),x=!1)}i.bindFramebuffer(),s.texture.bind(),r.generateMipmap(r.TEXTURE_2D);let S=p*.37,C=m*.59,w=Math.max(4,.38*(S+C)*.5);c.uCenter.value=[y,b],c.uHalf.value=[S,C],c.uAngle.value=62*Math.PI/180,c.uInner.value=w,c.uOuter.value=w*1.6,c.uFlow.value=Math.min(m*.09,.22*(S+C)*.45),i.render({scene:f,frustumCull:!1})}function y(){!g&&!_&&(g=requestAnimationFrame(v))}let b=new ResizeObserver(y);return b.observe(e),{canvas:n,seek(e){h=$(e,0,a.length-1),y()},dispose(){_=!0,cancelAnimationFrame(g),b.disconnect(),n.remove(),r.getExtension(`WEBGL_lose_context`)?.loseContext()}}}export{dt as createFlexCarousel};
+`,$=(e,t,n)=>Math.max(t,Math.min(n,e)),ut=e=>Object.fromEntries(Object.entries(e).map(([e,t])=>[e,{value:t}]));function dt(e,t){let n=document.createElement(`canvas`);n.setAttribute(`aria-hidden`,`true`);let r=n.getContext(`webgl2`,{alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1});if(!r)throw Error(`Flex Carousel needs WebGL 2`);let i=new ie({canvas:n,alpha:!0,premultipliedAlpha:!0,antialias:!1,depth:!1});r.clearColor(0,0,0,0);let a=new Map,o=t.map(e=>{let t=e.currentSrc||e.src;return a.has(t)||a.set(t,new Z(r,{image:e,minFilter:r.LINEAR_MIPMAP_LINEAR})),a.get(t)}),s=ut({tMap:o[0],uRect:[0,0,1,1],uResolution:[1,1],uSize:[1,1],uRadius:1,uDpr:1}),c=new rt(r,{width:2,height:2,depth:!1,minFilter:r.LINEAR_MIPMAP_LINEAR,magFilter:r.LINEAR}),l=ut({tScene:c.texture,uResolution:[1,1],uDpr:1,uCenter:[0,0],uHalf:[1,1],uAngle:0,uExponent:2,uInner:60,uOuter:80,uFlow:0,uCurl:0,uDispersion:0,uStrength:1,uSceneAlpha:1}),u=new M(r,{vertex:ot,fragment:st,uniforms:s,transparent:!0,depthTest:!1,depthWrite:!1});u.setBlendFunc(r.ONE,r.ONE_MINUS_SRC_ALPHA);let d=new M(r,{vertex:ct,fragment:lt,uniforms:l,depthTest:!1,depthWrite:!1});if(![u,d].every(e=>r.getProgramParameter(e.program,r.LINK_STATUS)))throw r.getExtension(`WEBGL_lose_context`)?.loseContext(),Error(`Flex Carousel shaders failed to link`);let f=new J(r,{geometry:new it(r),program:u}),p=new J(r,{geometry:new at(r),program:d});e.append(n);let m=0,h=0,g=0,_=0,v=!1;function y(){if(_=0,v||r.isContextLost())return;let n=e.clientWidth,a=e.clientHeight;if(!n||!a)return;(n!==m||a!==h)&&(m=n,h=a,i.dpr=Math.min(devicePixelRatio||1,1.75,Math.sqrt(45e5/(m*h))),i.setSize(m,h),c.setSize(Math.max(2,Math.floor(m*i.dpr)),Math.max(2,Math.floor(h*i.dpr))));let u=t[0].naturalWidth/t[0].naturalHeight,d=Math.min(h*.72*u,m*.53),y=d+$(m*.022,12,32),b=d*(1-.12*Math.sin(g%1*Math.PI)),x=m/2,S=h*.47;s.uResolution.value=l.uResolution.value=[m,h],s.uDpr.value=l.uDpr.value=i.dpr,s.uSize.value=[b,b/u],s.uRadius.value=b*14/345;let C=!0;for(let e=0;e<o.length;e++){let t=(e-g)*y;Math.abs(t)>x+b/2+8||(s.tMap.value=o[e],s.uRect.value=[x+t,S,b+2,b/u+2],i.render({scene:f,target:c,clear:C,frustumCull:!1}),C=!1)}i.bindFramebuffer(),c.texture.bind(),r.generateMipmap(r.TEXTURE_2D);let w=m*.37,T=h*.59,E=Math.max(4,.38*(w+T)*.5);l.uCenter.value=[x,S],l.uHalf.value=[w,T],l.uAngle.value=62*Math.PI/180,l.uInner.value=E,l.uOuter.value=E*1.6,l.uFlow.value=Math.min(h*.09,.22*(w+T)*.45),i.render({scene:p,frustumCull:!1})}function b(){!_&&!v&&(_=requestAnimationFrame(y))}let x=new ResizeObserver(b);return x.observe(e),{canvas:n,seek(e){g=$(e,0,o.length-1),b()},dispose(){v=!0,cancelAnimationFrame(_),x.disconnect(),n.remove(),r.getExtension(`WEBGL_lose_context`)?.loseContext()}}}export{dt as createFlexCarousel};
