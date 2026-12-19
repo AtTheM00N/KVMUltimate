@@ -12,7 +12,7 @@ const font = opentype.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontByt
 const source = 'design-source/artwork';
 const output = 'wp-content/themes/konnect/assets/studio';
 await mkdir(source, { recursive: true });
-const { black: ink, scarlet: red, white, graphite } = palette;
+const { black: ink, red, white, graphite } = palette;
 const rect = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
 function word(value, x, baseline, width, fill, rotation = 0) {
   const size = width / font.getAdvanceWidth(value, 1);
@@ -27,8 +27,8 @@ function monogram(front) {
 function cardSvg(front) {
   const frame = '<rect x="12" y="12" width="321" height="466" rx="8"/>';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="690" height="980" viewBox="0 0 345 490">
-  <rect width="345" height="490" rx="14" fill="${front ? ink : palette.deepRed}"/>
-  <g fill="none" stroke="${front ? graphite : red}">${frame}</g>
+  <rect width="345" height="490" rx="14" fill="${front ? ink : red}"/>
+  <g fill="none" stroke="${front ? graphite : white}" stroke-opacity="${front ? 1 : .22}">${frame}</g>
   <clipPath id="frame">${frame}</clipPath>
   <g clip-path="url(#frame)"><g transform="translate(172.5 245) scale(${front ? 11/6 : 1.4}) translate(-72 -51)">
     ${monogram(front)}
@@ -58,7 +58,7 @@ for (const [name, content] of Object.entries(compositions)) {
     const svg=wrap(content,portrait);
     await writeFile(`${source}/${filename}.svg`,svg);
     await record(`${filename}.svg`,Buffer.from(svg));
-    await record(`${filename}.webp`,await sharp(Buffer.from(svg)).webp({quality:90,effort:5}).toBuffer());
+    await record(`${filename}.webp`,await sharp(Buffer.from(svg)).webp({lossless:true,effort:5}).toBuffer());
   }
 }
 for (const side of ['front', 'back']) {

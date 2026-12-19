@@ -135,7 +135,7 @@ for(const f of bundle.files){
  if(!f.path.startsWith('public/'))continue;
  let code=adapt(f.code);
  code=code.replaceAll('Cute chibi human ','Konnect illustrative study: ').replaceAll('Play as the ','Enquire about ').replaceAll(' Pocket Quest',' Konnect');
- if(/HomePage-|pocket-card-art|pocket-loader|totems-/.test(f.path)){const colors={'#497568':'#242429','#7d6598':'#b4121b','#ab7357':'#45454a','#ad8c47':'#242429','#577ea0':'#55555b','#aa748b':'#b4121b','#ff6b5e':'#e9101b','#5e9cff':'#d6d6d8','#46c98e':'#a3a3ab','#c77dff':'#e9101b','#f7c6f7':'#d6d6d8','#ffdcff':'#d6d6d8','#9a5ec2':'#e9101b','#f2cdf8':'#d6d6d8','#f3eee4':'#d6d6d8'};for(const [a,b] of Object.entries(colors))code=code.replaceAll(a,b)}
+ if(/HomePage-|pocket-card-art|pocket-loader|totems-/.test(f.path)){const colors={'#497568':'#242429','#7d6598':palette.red,'#ab7357':'#45454a','#ad8c47':'#242429','#577ea0':'#55555b','#aa748b':palette.red,'#ff6b5e':palette.red,'#5e9cff':'#d6d6d8','#46c98e':'#a3a3ab','#c77dff':palette.red,'#f7c6f7':'#d6d6d8','#ffdcff':'#d6d6d8','#9a5ec2':palette.red,'#f2cdf8':'#d6d6d8','#f3eee4':'#d6d6d8'};for(const [a,b] of Object.entries(colors))code=code.replaceAll(a,b)}
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
  code=code.replace('Zn="Creative direction. Digital presence."','Zn=window.konnectContent?.intro?.heading||"KONNECT"');
  code=code.replace(/chapter:`Chapter \d+`/g,'chapter:``');
@@ -149,7 +149,7 @@ for(const f of bundle.files){
  if(f.path.endsWith('/pocket-card-art.js'))code=code.replace("const sans='Switzer, Arial, sans-serif'","const sans='Manrope, Arial, sans-serif'").replace(/ink:'#[a-f0-9]+',accent:'#[a-f0-9]+'/g,"ink:'#242429',accent:'#d6d6d8'");
  if(f.path.endsWith('/package.js')){
  const pack=JSON.parse(f.code.replace(/^export default /,'').replace(/;\s*$/,''));
- pack.css=pack.css.replaceAll('PP Pangaia','Clash Grotesk').replaceAll('Switzer','General Sans').replaceAll('#f3eee4','#d6d6d8').replaceAll('#eee9df','#d6d6d8').replaceAll('#c9a24a','#e9101b').replaceAll('#cbb3d8','#e9101b');
+ pack.css=pack.css.replaceAll('PP Pangaia','Clash Grotesk').replaceAll('Switzer','General Sans').replaceAll('#f3eee4','#d6d6d8').replaceAll('#eee9df','#d6d6d8').replaceAll('#c9a24a',palette.red).replaceAll('#cbb3d8',palette.red);
  pack.css=pack.css.replaceAll('/landing-pages/aura-2026-10-20-assets/other/d1bf801ffb1a6096def70a7c.woff2','/wp-content/themes/konnect/assets/fonts/general-sans.woff2').replaceAll('/landing-pages/aura-2026-10-20-assets/other/4e40a135ca1cf92ac998da69.woff2','/wp-content/themes/konnect/assets/fonts/clash-grotesk.woff2');
  for(const [k,v] of Object.entries(pack.assets))pack.assets[k]=local(v);
  for(const [k,v] of Object.entries(pack.modules))pack.modules[k]=local(v);
@@ -222,8 +222,26 @@ html=html.replace('<div id="root"></div>','<!-- KONNECT_CHROME --><main id="root
 html=html.replace(/<dialog id="pq-game"[\s\S]*?<\/dialog>/,'<!-- KONNECT_CONTACT -->');
 html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,'<!-- KONNECT_FALLBACK --><!-- KONNECT_TESTIMONIALS -->');
 html=html.replace("  await import('grail/pocket-game.js');",'');
-html=html.replace("  'use strict';","  'use strict'; if(window.konnectStatic) return;");
-html=html.replace('</head>','<!-- KONNECT_HEAD --><link rel="stylesheet" href="'+root+'/brand.css"></head>');
+html=html.replace("  'use strict';",`  'use strict';
+  if (matchMedia(document.getElementById('konnect-phone-layout').media).matches && !new URLSearchParams(location.search).has('static')) {
+    window.konnectStatic = true;
+    await import('${root}/mobile-home.js');
+    return;
+  }
+  if(window.konnectStatic) return;`);
+const phoneMedia = '(max-width: 768px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)';
+// The phone layout is entirely local CSS. Skip the original Tailwind compiler there.
+const compiler = /<script src="([^"]+\/other\/176e894661aa9cdc9a5cba6c\.js)"><\/script>/;
+if (!compiler.test(html)) throw Error('Unexpected desktop CSS runtime');
+html=html.replace(compiler, (_, url) => `<script>
+if (!matchMedia('${phoneMedia}').matches || new URLSearchParams(location.search).has('static')) {
+  const compiler = document.createElement('script');
+  compiler.src = ${JSON.stringify(url)};
+  compiler.async = false;
+  document.head.append(compiler);
+}
+</script>`);
+html=html.replace('</head>','<!-- KONNECT_HEAD --><link rel="stylesheet" href="'+root+'/brand.css"><link id="konnect-phone-layout" rel="stylesheet" media="'+phoneMedia+'" href="'+root+'/mobile-home.css"></head>');
 html=html.replace("  await import('grail/index-qyEp212_.js');","  if(!window.konnectStatic) await import('grail/index-qyEp212_.js');");
 html=html.replace("    console.error(error);","    console.error(error); document.documentElement.classList.remove('konnect-ready'); document.documentElement.classList.add('konnect-static'); document.getElementById('konnect-fallback').inert=false;");
 html=html.replace('</body>','<script src="'+root+'/brand.js"></script><!-- KONNECT_FOOT --></body>');
@@ -232,6 +250,9 @@ console.log('Built Konnect adaptation from 30 verified source files and 41 verif
 
 await fs.copyFile('src/pocket-brand.css',out+'/brand.css');
 await fs.copyFile('src/pocket-brand.js',out+'/brand.js');
+for (const file of ['mobile-home.js', 'mobile-deck.js', 'mobile-home.css']) {
+  await fs.copyFile('src/'+file, out+'/'+file);
+}
 
 await fs.copyFile('src/pocket-slides.js',out+'/konnect-slides.js');
 await fs.writeFile(out+'/konnect-palette.js',`export default ${JSON.stringify(palette, null, 2)};\n`);

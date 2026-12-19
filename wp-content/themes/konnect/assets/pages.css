@@ -37,26 +37,26 @@
   opacity: .45;
 }
 .services-menu-choice:is(:hover, :focus-visible, [aria-selected="true"]) { color: var(--paper); }
-.services-menu-choice:is(:hover, :focus-visible, [aria-selected="true"])::before { color: var(--hot); }
+.services-menu-choice:is(:hover, :focus-visible, [aria-selected="true"])::before { color: var(--paper); }
 .services-menu-choice:is(:hover, :focus-visible, [aria-selected="true"])::after { background: var(--hot); opacity: 1; }
-.services-menu-choice[aria-selected="true"] { border-bottom-color: var(--hot); }
+.services-menu-choice[aria-selected="true"] { border-bottom-color: var(--paper); }
 .services-menu .services-menu-panel {
   min-height: 0;
-  background: linear-gradient(115deg, #901015, #6c0c13);
+  background: var(--kvm-red);
   padding: clamp(1.5rem, 3.4vw, 3.5rem);
   scroll-margin-top: 1rem;
 }
-.services-menu-label { font: 500 .92rem/1.5 var(--body); color: #ffd2c9; }
+.services-menu-label { font: 500 .92rem/1.5 var(--body); color: var(--kvm-white); }
 .services-menu-panel h2 {
   max-width: 20ch;
   font-size: clamp(2rem, 3.45vw, 3.5rem);
   letter-spacing: -.036em;
   margin: .75rem 0 1rem;
 }
-.services-menu-description { font-size: 1.025rem; color: #ffedeb; }
+.services-menu-description { font-size: 1.025rem; color: #ffffffe6; }
 .services-menu-includes { margin-top: 1.25rem; border-color: #ffffff42; }
 .services-menu-includes ul { gap: .35rem 1.25rem; font-size: .94rem; }
-.services-menu-includes li::marker { color: #ffb9af; }
+.services-menu-includes li::marker { color: var(--kvm-white); }
 .services-menu-links { padding-top: 1.75rem; }
 .services-menu .services-menu-enquiry { font-size: .92rem; min-height: 3rem; padding: .8rem 1.2rem; }
 .kvm-specialties { display: flex; flex-wrap: wrap; gap: 0 1.35rem; margin-top: .85rem; }
@@ -119,8 +119,8 @@
   align-items: stretch;
   gap: 0;
   width: 100%;
-  background: #1f1315;
-  border-top: 2px solid #b72728;
+  background: #171617;
+  border-top: 2px solid var(--kvm-red);
 }
 .work-page .kvm-reports .kvm-testimonial.kvm-result {
   aspect-ratio: auto;
@@ -146,7 +146,7 @@
 .work-page .kvm-reports .kvm-result-metrics div dd {
   font: 500 clamp(1.875rem, 3.25vw, 3.25rem)/1 var(--display);
   letter-spacing: -.025em;
-  color: #ff816f;
+  color: var(--kvm-white);
 }
 .work-page .kvm-reports .kvm-result-comparison { color: var(--muted); font-size: .885rem; }
 .work-page .kvm-reports a { text-decoration: underline; text-underline-offset: .3em; }
@@ -213,7 +213,7 @@
 }
 .page-main :is(.about-principles, .campaign-benefits) section::before {
   content: counter(principles, decimal-leading-zero);
-  color: var(--hot);
+  color: var(--paper);
   font: 500 .9rem/1.5 var(--body);
   font-variant-numeric: tabular-nums;
   align-self: start;
@@ -266,7 +266,7 @@
     place-items: center;
     align-self: stretch;
     justify-self: stretch;
-    background: #f04136;
+    background: var(--kvm-red);
     color: var(--ink);
     font: 500 22cqi/1 'Bespoke Stencil', sans-serif;
     letter-spacing: -.055em;
@@ -302,10 +302,10 @@
 }
 .page-main .form-field :is(input, select, textarea):hover { border-color: #ffffff6b; }
 .page-main .form-field :is(input, select, textarea):focus { background-color: #211b1c; border-color: var(--paper); outline: 1px solid var(--paper); outline-offset: 0; }
-.page-main .form-field [aria-invalid=true] { border-color: #ff917f; }
+.page-main .form-field [aria-invalid=true] { border-color: var(--kvm-red); }
 .page-main .form-field textarea { min-height: 8rem; resize: vertical; }
 .page-main .form-field select { text-overflow: ellipsis; }
-.page-main .form-errors, .page-main .field-error { font-size: .87rem; color: #ffa99d; }
+.page-main .form-errors, .page-main .field-error { font-size: .87rem; color: var(--paper); border-inline-start: 3px solid var(--kvm-red); padding-inline-start: .6rem; }
 .page-main .form-note { color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .page-main .form-note a { text-underline-offset: .2rem; }
 .page-main .enquiry-form .button { justify-self: start; }
@@ -351,7 +351,7 @@
 }
 :is(.legal-copy, .consent-panel, .kvm-prose) p { max-width: 68ch; margin: 0 0 1rem; color: var(--muted); }
 .kvm-prose a, .legal-copy a { color: var(--paper); text-decoration: underline; text-underline-offset: .2em; }
-.kvm-prose a:hover, .legal-copy a:hover { color: var(--hot); }
+.kvm-prose a:hover, .legal-copy a:hover { color: var(--paper); }
 .kvm-prose > :first-child, .page-main :is(.legal-copy, .consent-panel) > :first-child { margin-top: 0; }
 .kvm-directory .kvm-row + .text-link { margin-top: .5rem; }
 .page-main :is(.legal-copy, .consent-panel) { max-width: 100%; border-top: 1px solid var(--line); padding-top: var(--block); }

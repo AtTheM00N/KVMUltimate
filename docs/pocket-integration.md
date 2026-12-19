@@ -10,7 +10,13 @@ Konnect's existing fonts, red/ink/grey identity and original poster studies repl
 
 The existing six Gutenberg chapter blocks remain stored and editable. Intro heading/copy, process heading, work heading, studio copy, contact heading and service overrides feed the adapted presentation. Full block content, project selections, links and poster overrides remain available in the static presentation. Other template headings and compositions are owned by the adaptation script; their editing controls have not been expanded.
 
-No JavaScript, reduced motion, Save-Data, and detected startup failures expose the static WordPress chapter presentation. The loader automatically exits after six seconds if resources are slow. Supporting pages retain their Konnect editorial layouts and existing WordPress controls, linked from the template navigation.
+With JavaScript disabled, a startup failure, or an explicit `?static` request, the WordPress chapter presentation remains available. Desktop also uses this fallback for reduced motion and Save-Data. Supporting pages retain their Konnect editorial layouts and existing WordPress controls, linked from the template navigation.
+
+## Phone homepage
+
+`scripts/pocket.mjs` puts a single media query on the phone stylesheet. The bootstrap and resize listener both read that query. Screens up to 768 CSS pixels wide and landscape phones with a coarse pointer up to 1000 × 500 use `src/mobile-home.js` and `src/mobile-home.css`. This entry returns before the desktop renderer loads. The header, destinations, service copy, projects, results, industries and articles come from the same WordPress sources. A service disclosure links to its landing page and each specialty.
+
+`src/mobile-deck.js` builds the rotating hero and contact fan from both KVM card faces. Horizontal dragging turns the cards while vertical scrolling remains native. Rotation stops offscreen, in hidden tabs and behind dialogs. Reduced motion and Save-Data start the cards paused. Run `npm run build` and `npm run verify:assets` after edits.
 
 Source attribution supplied by ThreeUI: creator Aksonvady Phomhome; source https://pocket-quest.aura.build/. The canonical document also credits Grail / Denormalized for its original visual design and character artwork. Retain the supplied notices with redistributed source.
 
@@ -28,7 +34,7 @@ Navigation moves to the bottom below 900px, and a persistent project enquiry act
 
 ## Dark palette and scroll slideshow — 13 November 2026
 
-`design-source/palette.json` defines the palette sampled from the Konnect Vision Media emblem: scarlet #E51141, graphite #58595B, dark graphite #3F3F41 and white #FFFFFF. Black frames the work, with deep red #A40C2E for large surfaces and action red #D5103C for buttons. The source adaptation applies these colours to the template, reveal shader, phone frame and original poster art.
+`design-source/palette.json` defines the single brand red `#9f0808` for buttons, panels, card faces, artwork and shaders. The theme's existing red CSS variables alias `--kvm-red` to keep older content working. Shadows and lighting use transparency. Use light text and focus outlines on dark surfaces.
 
 The old click-driven full-screen service selector is replaced by `src/pocket-slides.js`: one symbol, one heading and one sentence per slide. `src/pocket-motion.js` uses GSAP ScrollTrigger to pin six slides, translate their track through native vertical scrolling, and release into the following vertical section. No wheel or touch event is intercepted. If this motion entry fails, the six slides remain vertically readable; reduced-motion/Save-Data visitors continue to receive the static WordPress chapters. The authored totem wrapper's transform and will-change are disabled so fixed pinning uses the viewport.
 

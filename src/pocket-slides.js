@@ -5,7 +5,7 @@ import {cardArt} from 'grail/pocket-card-art.js';
 const React=makeReact();
 const {jsx:h,jsxs:hs}=makeJSX();
 const black = [0, 0, 0];
-const deepRed = palette.deepRed.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
+const deepRed = palette.red.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255);
 // Reuse the registered ThreeUI shader with the same settled colors as the phone scene.
 export function KonnectAtmosphere(){
  const ref=React.useRef(null);

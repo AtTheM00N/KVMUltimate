@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="690" height="980" viewBox="0 0 345 490">
-  <rect width="345" height="490" rx="14" fill="#850b28"/>
-  <g fill="none" stroke="#e51141"><rect x="12" y="12" width="321" height="466" rx="8"/></g>
+  <rect width="345" height="490" rx="14" fill="#9f0808"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.22"><rect x="12" y="12" width="321" height="466" rx="8"/></g>
   <clipPath id="frame"><rect x="12" y="12" width="321" height="466" rx="8"/></clipPath>
   <g clip-path="url(#frame)"><g transform="translate(172.5 245) scale(1.4) translate(-72 -51)">
     <path d="M-100 211L204 -109H244L-60 211Z" fill="#000000" opacity="0.25"/>

@@ -32,9 +32,10 @@ function konnect_plate($slug, $entry) {
     $turn = crc32($slug) % 180;
     $svg = '<svg class="kvm-plate" viewBox="-276 -276 552 552" aria-hidden="true" focusable="false">'
         . '<defs><linearGradient id="kvm-ink" x1="0" y1="0" x2="1" y2="1">'
-        . '<stop stop-color="#ffe0c8"/><stop offset=".21" stop-color="#ff7253"/><stop offset=".44" stop-color="#ff251c"/>'
-        . '<stop offset=".68" stop-color="#830913"/><stop offset=".86" stop-color="#fb202c"/><stop offset="1" stop-color="#520510"/></linearGradient>'
-        . '<path id="kvm-line" d="' . $path . '" fill="#160708" stroke="url(#kvm-ink)" stroke-width="2.8" stroke-linejoin="round"/></defs>'
+        . '<stop stop-color="currentColor"/><stop offset=".44" stop-color="currentColor" stop-opacity=".85"/>'
+        . '<stop offset=".68" stop-color="currentColor" stop-opacity=".55"/><stop offset=".86" stop-color="currentColor"/>'
+        . '<stop offset="1" stop-color="currentColor" stop-opacity=".45"/></linearGradient>'
+        . '<path id="kvm-line" d="' . $path . '" fill="#0d0b0c" stroke="url(#kvm-ink)" stroke-width="2.8" stroke-linejoin="round"/></defs>'
         . '<g transform="rotate(' . $turn . ')">';
     for ($i = 0; $i < 120; $i++) {
         $angle = $i * 3;

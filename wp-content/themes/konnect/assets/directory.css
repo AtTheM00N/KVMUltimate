@@ -1,7 +1,7 @@
 /* Inner site only. Keep the content edges, masthead and footer on the same rails. */
 body {
-  --action: #a70d12;
-  --hot: #ff6656;
+  --action: var(--kvm-red);
+  --hot: var(--kvm-red);
   --ink: #0d0b0c;
   --surface: #191617;
   --paper: #fbf8f5;
@@ -22,7 +22,7 @@ body {
   font-kerning: normal;
 }
 html { scroll-padding-top: 6.25rem; }
-::selection { background: #852122; color: white; }
+::selection { background: var(--kvm-red); color: white; }
 .wp-site-blocks { display: flex; flex-direction: column; min-height: 100svh; }
 .wp-site-blocks > main { flex: 1; min-height: auto; }
 .wp-site-blocks > * { margin-block: 0; }
@@ -32,7 +32,7 @@ main :is(p, small, li) { text-wrap: pretty; }
 main :is(h1, h2, h3, p, small, li, a) { overflow-wrap: anywhere; }
 main :where(section, div, figure) { min-width: 0; }
 :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #ff9a89;
+  outline: 2px solid var(--kvm-white);
   outline-offset: 4px;
 }
 
@@ -66,10 +66,12 @@ main :where(section, div, figure) { min-width: 0; }
 }
 .kvm-nav a:is(:hover, [aria-current]), .konnect-footer a:not(.site-brand):hover,
 .site-menu.konnect-menu nav a:is(:hover, [aria-current]), .konnect-header-actions button:hover {
-  color: var(--hot);
-  text-decoration: none;
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: .32em;
+  text-decoration-color: var(--hot);
 }
-.konnect-footer .site-brand:hover { text-decoration: none; }
+.kvm-nav a[aria-current], .konnect-footer .site-brand:hover { text-decoration: none; }
 html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-toggle { display: none; }
 .site-menu.konnect-menu { padding: 0; background: var(--ink); }
 .konnect-menu nav { margin: clamp(1.5rem, 6vh, 4rem) 0; padding-inline: var(--gutter); }
@@ -123,8 +125,8 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
   mask: var(--arrow) center / contain no-repeat;
   background: currentColor;
 }
-.kvm-action:hover, .booking-link:hover, .page-main .cta-section > .booking-link:hover { background: #ce1c20; }
-.page-main .button.button-red:hover { --action: #ce1c20; transform: none; }
+.kvm-action:hover, .booking-link:hover, .page-main .cta-section > .booking-link:hover { background: var(--kvm-red); box-shadow: inset 0 0 0 1px #ffffff9c; }
+.page-main .button.button-red:hover { box-shadow: inset 0 0 0 1px #ffffff9c; transform: none; }
 .kvm-action:active, .booking-link:active { transform: none; }
 .kvm-jump, .page-main .text-link, .kvm-landing .text-link {
   display: inline-flex;
@@ -139,7 +141,7 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
 }
 .kvm-jump { text-decoration: none; }
 .kvm-jump::after { transform: rotate(135deg); }
-.kvm-jump:hover, .text-link:hover { color: var(--hot); text-decoration-color: currentColor; }
+.kvm-jump:hover, .text-link:hover { color: var(--paper); text-decoration: underline; text-decoration-color: var(--hot); }
 
 .wp-site-blocks main:is(.page-main, .kvm-landing) {
   width: 100%;
@@ -201,7 +203,7 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
 .kvm-lead p { margin-top: clamp(1.375rem, 2vw, 2rem); max-width: 43ch; text-wrap: balance; }
 .kvm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.8rem; margin-top: 1.9rem; }
 .kvm-plate, .kvm-cover { display: block; width: 100%; height: auto; justify-self: center; }
-.kvm-plate { background: radial-gradient(ellipse closest-side, #63111247, transparent); }
+.kvm-plate { color: var(--kvm-red); background: radial-gradient(ellipse closest-side, rgb(var(--kvm-red-rgb) / 15%), transparent); }
 .kvm-cover { max-height: 34rem; object-fit: cover; }
 
 /* Align headings to the same left column and prose to a comfortable measure. */
@@ -221,15 +223,15 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
 .kvm-reading p + p { margin-top: 1em; }
 .kvm-scope ul { list-style: none; padding: 0; counter-reset: items; }
 .kvm-scope li { display: grid; grid-template-columns: 2ch 1fr; gap: 1.25rem; align-items: baseline; counter-increment: items; }
-.kvm-scope li::before { content: counter(items, decimal-leading-zero); font: 500 .875rem/1 var(--body); font-variant-numeric: tabular-nums; color: var(--hot); }
+.kvm-scope li::before { content: counter(items, decimal-leading-zero); font: 500 .875rem/1 var(--body); font-variant-numeric: tabular-nums; color: var(--muted); }
 .kvm-scope li + li { margin-top: .85rem; }
 .kvm-example {
-  background: #231214;
+  background: #181718;
   border: 0;
-  box-shadow: 0 0 0 100vmax #231214;
+  box-shadow: 0 0 0 100vmax #181718;
   clip-path: inset(0 -100vmax);
 }
-.kvm-example .kvm-reading { color: #f1dedd; }
+.kvm-example .kvm-reading { color: var(--paper); }
 .kvm-example + .kvm-spread { border: 0; }
 .kvm-questions details { margin: 0; }
 .kvm-questions details + details { margin-top: 1.125rem; border-top: 1px solid var(--line); padding-top: 1.125rem; }
@@ -254,7 +256,7 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
     linear-gradient(var(--hot) 0 0) center/2px 100% no-repeat;
 }
 .kvm-questions details[open] summary::after { background-size: 100% 2px, 0 0; }
-.kvm-questions summary:hover { color: var(--hot); }
+.kvm-questions summary:hover { text-decoration: underline var(--hot); text-underline-offset: .2em; }
 .kvm-questions details p { font-size: 1.06rem; padding-block: .75rem .35rem; max-width: 62ch; }
 
 .kvm-row {
@@ -280,7 +282,7 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
   text-indent: 100%;
   transition: transform .22s ease;
 }
-.kvm-row:hover span { color: var(--hot); }
+.kvm-row:hover span { text-decoration: underline var(--hot); text-underline-offset: .2em; }
 .kvm-row:hover i { transform: translate(2px, -2px); }
 .kvm-paths .kvm-row { grid-template-columns: 5.5rem minmax(0, 1fr) auto; padding-block: 1.2rem; }
 .kvm-paths .kvm-row span { grid-column: 2; font-size: clamp(1.2rem, 1.7vw, 1.6rem); }
@@ -309,7 +311,7 @@ html.menu-ready .konnect-header .menu-toggle, .konnect-header-actions .menu-togg
   gap: 1.5rem;
   border: 0;
   padding: var(--block);
-  background: #941016;
+  background: var(--kvm-red);
 }
 .page-main .entry-content > .cta-section { margin-top: var(--space); }
 .kvm-close h2, .page-main .cta-section h2 {

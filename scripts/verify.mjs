@@ -11,20 +11,22 @@ try {
   console.log(output);
   assert.ok(output.includes('ALL PHP CHECKS PASSED'), 'PHP integration checks failed');
   const results = [];
-  const expected = { '/': 'KONNECT', '/work/': 'Selected work', '/services/': 'What we do', '/about/': 'One connected studio', '/contact/': 'Make contact', '/campaign/': 'Give your next', '/privacy/': 'Handled with care.', '/cookie-preferences/': 'A clear view', '/project/the-social-canvas/': 'The social canvas' };
+  const expected = { '/': 'KONNECT', '/work/': 'Selected work', '/services/': 'What we do', '/about/': 'One connected studio', '/contact/': 'Make contact', '/campaign/': 'Give your next', '/privacy/': 'Handled with care.', '/cookie-preferences/': 'A clear view', '/work/the-social-canvas/': 'The social canvas' };
   const details = {
     'digital-marketing': 'Audience research', 'performance-marketing': 'Conversion goals',
     'seo-organic-growth': 'Search audit', 'website-app-development': 'Visitor journeys',
     'branding-creative': 'Visual identity', 'automation-ai-solutions': 'Workflow mapping',
   };
-  for (const route of ['/', '/work/', '/work/?service=graphic-design', '/services/', ...Object.keys(details).map(slug => `/services/${slug}/`), '/about/', '/contact/', '/contact/?request=call&interest=SEO', '/campaign/', '/privacy/', '/cookie-preferences/', '/project/the-social-canvas/']) {
+  for (const route of ['/', '/work/', '/work/?service=graphic-design', '/services/', ...Object.keys(details).map(slug => `/services/${slug}/`), '/about/', '/contact/', '/contact/?request=call&interest=SEO', '/campaign/', '/privacy/', '/cookie-preferences/', '/work/the-social-canvas/']) {
     const response = await fetch(`http://127.0.0.1:9401${route}`);
     const body = await response.text();
     assert.equal(response.status, 200, `${route} status: ${body.slice(-1200)}`);
     assert.ok(!/Fatal error|Warning:|There has been a critical error/.test(body), `${route} PHP errors`);
     assert.ok(body.includes('<main'), `${route} main landmark`);
     assert.ok(body.includes('header-booking') && body.includes('Book a call') && body.includes('konnect-logo.webp'), `${route} shared booking header`);
-    assert.ok(!/[↗↓→↑←↘]/u.test(body), `${route} no arrow UI`);
+    const outsideLinks = body.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, '');
+    assert.ok(!/[↗↓→↑←↘]/u.test(outsideLinks), `${route} directional icons belong to links`);
+    assert.doesNotMatch(body, /<a\b[^>]*>\s*[↗↓→↑←↘]\s*<\/a>/u, `${route} no arrow-only links`);
     assert.ok(!body.includes('chapter-kicker') && !body.includes('chapter-nav'), `${route} no chapter numbering or progress rail`);
     if (expected[route]) assert.ok(body.includes(expected[route]), `${route} correct content`);
     if (route.includes('service=graphic-design')) {
@@ -32,7 +34,7 @@ try {
       assert.ok(!body.includes('Filter verification social') && !body.includes('Form &amp; feeling'));
     }
     const detail = route.match(/^\/services\/([^/]+)\/$/)?.[1];
-    if (detail) assert.ok(body.includes(details[detail]) && body.includes('service-detail-page') && body.includes('Related services') && body.includes('How we approach it'), `${route} template and deliverables`);
+    if (detail) assert.ok(body.includes(details[detail]) && body.includes('kvm-landing service-hub') && body.includes('Explore further') && body.includes('How we work') && body.includes('What we can deliver'), `${route} template and deliverables`);
     if (route.includes('request=call')) {
       assert.ok(body.includes('Request a call') && body.includes('name="request_kind" value="call"') && /<option\s+selected=['"]selected['"]>SEO/.test(body), 'Call fallback labelled and service preselected');
     }
@@ -54,8 +56,8 @@ try {
 
     } else assert.ok(!body.includes('data-studio '), `${route} has no immersive canvas`);
     if (route === '/work/') {
-      assert.ok(body.includes('data-kvm-testimonials'), 'Approved reports appear in the Work carousel');
-      assert.ok(body.includes('/assets/testimonials.css') && body.includes('/assets/testimonials.js'), 'Visible carousel includes its presentation and keyboard controls');
+      assert.ok(body.includes('class="kvm-testimonials kvm-reports" id="client-results"'), 'Approved reports appear in the Work comparison');
+      assert.ok(body.includes('/assets/testimonials.css') && !body.includes('/assets/testimonials.js'), 'Static report comparison includes styles and avoids carousel scripts');
       for (const [name, clicks, impressions] of [['AS Clinic', '172', '22.7K'], ['Sparkyshop', '4.68K', '428K'], ['Dr Daniel', '6.34K', '1.15M']]) {
         const card = [...body.matchAll(/<li class="kvm-testimonial kvm-result">([\s\S]*?)<\/li>/g)].find(match => match[1].includes('<h3>' + name + '</h3>'));
         assert.ok(card && card[1].includes('<dd>' + clicks + '</dd>') && card[1].includes('<dd>' + impressions + '</dd>'), name + ' matches the source report');
@@ -105,7 +107,12 @@ try {
   Object.entries({ kvm_nonce: nonce, name: 'HTTP verification', email: 'http@example.test', service: 'SEO', brief: 'This is an isolated HTTP integration test enquiry.' }).forEach(([key, value]) => submission.set(key, value));
   const accepted = await fetch('http://127.0.0.1:9401/wp-json/konnect/v1/enquiries', { method: 'POST', body: submission });
   const payload = await accepted.json();
-  assert.equal(accepted.status, 200); assert.equal(payload.success, true); assert.deepEqual(Object.keys(payload).sort(), ['message', 'success']);
+  assert.equal(accepted.status, 200);
+  assert.equal(payload.success, true);
+  assert.deepEqual(Object.keys(payload).sort(), ['message', 'receipt', 'redirect', 'success']);
+  assert.match(payload.receipt, /^[a-z0-9]{32}$/);
+  assert.equal(payload.redirect, 'http://127.0.0.1:9401/contact/thank-you/?enquiry_sent=' + payload.receipt);
+  assert.ok((await (await fetch(payload.redirect)).text()).includes('Your enquiry has been received.'));
   submission.set('email', 'invalid'); submission.set('action', 'kvm_enquiry'); submission.set('return_url', 'http://127.0.0.1:9401/contact/');
   const fallback = await fetch('http://127.0.0.1:9401/wp-admin/admin-post.php', { method: 'POST', body: submission, redirect: 'manual' });
   assert.equal(fallback.status, 302);
@@ -140,8 +147,10 @@ try {
   const output = typeof php.text === 'string' ? php.text : new TextDecoder().decode(php.bytes);
   console.log(output);
   assert.ok(output.includes('ALL PRODUCTION CHECKS PASSED'));
-  const demo = await fetch('http://127.0.0.1:9401/project/the-social-canvas/');
+  const demo = await fetch('http://127.0.0.1:9401/work/the-social-canvas/');
   assert.equal(demo.status, 404, 'Production demo inaccessible');
+  const legacyDemo = await fetch('http://127.0.0.1:9401/project/the-social-canvas/');
+  assert.equal(legacyDemo.status, 404, 'Production demo inaccessible via legacy URL');
   const { appendFile } = await import('node:fs/promises');
   await appendFile('artifacts/verification.txt', `\n${output}\nPASS production demo URL returns 404\n`);
 } finally { await production[Symbol.asyncDispose](); }

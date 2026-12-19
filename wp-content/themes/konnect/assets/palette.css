@@ -4,7 +4,9 @@
   --kvm-soft-grey: #c9cacc;
   --kvm-graphite: #58595b;
   --kvm-dark-graphite: #3f3f41;
-  --kvm-scarlet: #e51141;
-  --kvm-action-red: #c40e34;
-  --kvm-deep-red: #850b28;
+  --kvm-red: #9f0808;
+  --kvm-red-rgb: 159 8 8;
+  --kvm-scarlet: var(--kvm-red);
+  --kvm-action-red: var(--kvm-red);
+  --kvm-deep-red: var(--kvm-red);
 }

@@ -3,7 +3,7 @@ body {
   --ink: #0c090c;
   --surface: #181216;
   --line: #efedef29;
-  background: radial-gradient(ellipse at 94% 7%, #281018, transparent 43rem), var(--ink);
+  background: radial-gradient(ellipse at 94% 7%, rgb(var(--kvm-red-rgb) / 18%), transparent 43rem), var(--ink);
 }
 
 .site-header.konnect-header {
@@ -28,7 +28,7 @@ body {
 
 .services-menu-panel {
   min-height: 23rem;
-  background: linear-gradient(135deg, var(--red), #6e0c27);
+  background: var(--kvm-red);
 }
 
 .services-menu-panel[hidden] {
@@ -62,7 +62,7 @@ body {
   flex-direction: column;
   justify-content: center;
   padding: clamp(1.25rem, 4vw, 3.5rem);
-  background: linear-gradient(135deg, var(--red), #6e0c27);
+  background: var(--kvm-red);
 }
 
 .service-page-summary p {

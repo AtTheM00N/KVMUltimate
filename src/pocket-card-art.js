@@ -39,7 +39,7 @@ function drawMonogram(context, front) {
   const scale = front ? 11 / 6 : 1.4;
   context.scale(scale, scale);
   context.translate(-72, -51);
-  context.fillStyle = front ? palette.scarlet : palette.black;
+  context.fillStyle = front ? palette.red : palette.black;
   context.globalAlpha = front ? 1 : .25;
   context.fill(new Path2D(front ? kvmStripe : kvmBackStripe));
   context.globalAlpha = 1;
@@ -59,6 +59,6 @@ export function drawGameCardFront(canvas) {
 }
 
 export function drawGameCardBack(canvas) {
-  drawMonogram(setup(canvas, palette.deepRed, palette.scarlet), false);
+  drawMonogram(setup(canvas, palette.red, 'rgba(255,255,255,.22)'), false);
   return canvas;
 }

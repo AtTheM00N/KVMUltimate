@@ -33,7 +33,12 @@ add_action('wp_enqueue_scripts', function () {
     $manifest = is_readable($manifest_file) ? json_decode(file_get_contents($manifest_file), true) : [];
     if (konnect_uses_approved_home()) {
         if (!empty($manifest['src/pocket-motion.js']['file'])) {
-            wp_enqueue_script_module('konnect-slideshow', $url . '/assets/dist/' . $manifest['src/pocket-motion.js']['file'], [], null);
+            $motion = $url . '/assets/dist/' . $manifest['src/pocket-motion.js']['file'];
+            // The homepage chooses its renderer during parsing, before deferred modules run.
+            add_action('wp_head', static function () use ($motion) {
+                echo wp_get_inline_script_tag('if (!window.konnectStatic) import(' . wp_json_encode($motion, JSON_UNESCAPED_SLASHES) . ');',
+                    ['type' => 'module', 'id' => 'konnect-slideshow-js-module']);
+            }, 20);
         }
         return;
     }

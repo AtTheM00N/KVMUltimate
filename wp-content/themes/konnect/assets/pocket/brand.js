@@ -9,7 +9,7 @@
   dialog.addEventListener('close',()=>opener?.focus());
   if (location.hash==='#studio-contact' || new URLSearchParams(location.search).has('enquiry_state') || new URLSearchParams(location.search).has('enquiry_sent')) open();
   const skip=document.createElement('a');skip.className='konnect-skip';skip.href='#konnect-contact-title';skip.textContent='Skip to enquiry';skip.addEventListener('click',event=>{event.preventDefault();open()});document.body.prepend(skip);
-  matchMedia('(max-width:768px)').addEventListener('change',()=>location.reload());
+  matchMedia(document.getElementById('konnect-phone-layout')?.media || '(max-width:768px)').addEventListener('change',()=>location.reload());
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>location.reload());
   const staticMode=new URLSearchParams(location.search).has('static') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
   if(staticMode){window.konnectStatic=true;document.documentElement.classList.add('konnect-static');return}

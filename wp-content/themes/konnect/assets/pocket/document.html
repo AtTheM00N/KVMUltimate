@@ -7,9 +7,16 @@
 <title>Pocket Quest — Small game. Big adventure.</title>
 <link rel="icon" type="image/svg+xml" href="/wp-content/themes/konnect/assets/pocket/landing-pages/aura-2026-10-20-assets/remote/d82644cac5674ea79341fc9c4d15d28f278d4712dca7c7c207a5294392b4c64a.svg">
 <style>html,body{margin:0;background:#000}#startup-error{color:#ead3f1;font:18px system-ui;padding:40px}</style>
-<script src="/wp-content/themes/konnect/assets/pocket/landing-pages/aura-2026-10-20-assets/other/176e894661aa9cdc9a5cba6c.js"></script>
+<script>
+if (!matchMedia('(max-width: 768px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)').matches || new URLSearchParams(location.search).has('static')) {
+  const compiler = document.createElement('script');
+  compiler.src = "/wp-content/themes/konnect/assets/pocket/landing-pages/aura-2026-10-20-assets/other/176e894661aa9cdc9a5cba6c.js";
+  compiler.async = false;
+  document.head.append(compiler);
+}
+</script>
 
-<!-- KONNECT_HEAD --><link rel="stylesheet" href="/wp-content/themes/konnect/assets/pocket/brand.css"></head>
+<!-- KONNECT_HEAD --><link rel="stylesheet" href="/wp-content/themes/konnect/assets/pocket/brand.css"><link id="konnect-phone-layout" rel="stylesheet" media="(max-width: 768px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)" href="/wp-content/themes/konnect/assets/pocket/mobile-home.css"></head>
 <body>
 <!-- Konnect: a promotional game concept with a playable browser demo.
      Built upon the requested Grail recreation. Image originals are hosted by Aura.
@@ -25,7 +32,13 @@
 
 <script>
 (async () => {
-  'use strict'; if(window.konnectStatic) return;
+  'use strict';
+  if (matchMedia(document.getElementById('konnect-phone-layout').media).matches && !new URLSearchParams(location.search).has('static')) {
+    window.konnectStatic = true;
+    await import('/wp-content/themes/konnect/assets/pocket/mobile-home.js');
+    return;
+  }
+  if(window.konnectStatic) return;
   const pack = (await import('/wp-content/themes/konnect/assets/pocket/landing-pages/aura-2026-10-20-assets/pocket/package.js')).default;
   const originals = new Map();
   const assets = pack.assets, aliases = pack.aliases;

@@ -23,12 +23,12 @@
         {
           "slug": "scarlet",
           "name": "Logo scarlet",
-          "color": "#e51141"
+          "color": "#9f0808"
         },
         {
           "slug": "action",
           "name": "Action red",
-          "color": "#c40e34"
+          "color": "#9f0808"
         },
         {
           "slug": "paper",
@@ -43,7 +43,7 @@
         {
           "slug": "deep-red",
           "name": "Deep red",
-          "color": "#850b28"
+          "color": "#9f0808"
         },
         {
           "slug": "soft-grey",

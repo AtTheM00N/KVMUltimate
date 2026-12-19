@@ -17,6 +17,17 @@ for(const file of manifest.files){
 assert.ok(manifest.totalBytes<500000);
 pass(`2D artwork hashes, dimensions and budget (${manifest.totalBytes} bytes)`);
 const theme=JSON.parse(await readFile('wp-content/themes/konnect/theme.json','utf8'));
+const brand = JSON.parse(await readFile('design-source/palette.json', 'utf8'));
+assert.equal(brand.red, '#9f0808');
+for (const slug of ['scarlet', 'action', 'deep-red']) {
+  assert.equal(theme.settings.color.palette.find(color => color.slug === slug)?.color, brand.red, slug);
+}
+const paletteCss = await readFile(`${base}/palette.css`, 'utf8');
+assert.ok(paletteCss.includes('--kvm-red: ' + brand.red + ';'));
+for (const name of ['kvm-card-front.svg','kvm-card-back.svg','kvm-emblem.svg']) {
+  assert.ok((await readFile(`${base}/studio/${name}`, 'utf8')).includes(brand.red), name);
+}
+pass('WordPress, website palette and KVM cards share #9f0808');
 assert.deepEqual(theme.settings.typography.fontFamilies.map(font=>font.name),['Clash Grotesk','General Sans','Bespoke Stencil']);
 for(const name of ['bespoke-stencil','clash-grotesk','general-sans'])assert.ok((await readFile(`${base}/fonts/${name}.woff2`)).length>10000);
 pass('Self-hosted fonts and Gutenberg typography agree');
@@ -40,6 +51,12 @@ const document = await readFile(`${pocket}/document.html`, 'utf8');
 assert.match(document, /grail\/index-qyEp212_\.js/);
 assert.match(document, /KONNECT_CHROME/);
 assert.match(document, /KONNECT_TESTIMONIALS/);
+assert.match(document, /id="konnect-phone-layout" rel="stylesheet" media="\(max-width: 768px\), [^"]*\(pointer: coarse\)" href="[^"]+mobile-home\.css"/);
+assert.match(document, /matchMedia\(document\.getElementById\('konnect-phone-layout'\)\.media\)\.matches[^{}]+\{\s+window\.konnectStatic = true;\s+await import\('[^']+mobile-home\.js'\);\s+return;/);
+for (const file of ['mobile-home.js', 'mobile-deck.js', 'mobile-home.css']) {
+  assert.equal(await readFile(`${pocket}/${file}`, 'utf8'), await readFile(`src/${file}`, 'utf8'), `Phone source matches ${file}`);
+}
+pass('Phone-only stylesheet and entry point use the same media query and ship with the deck');
 const packagePath = `${pocket}/landing-pages/aura-2026-10-20-assets/pocket`;
 const pack = JSON.parse((await readFile(`${packagePath}/package.js`, 'utf8')).replace(/^export default /, '').replace(/;\s*$/, ''));
 assert.doesNotMatch(pack.css, /cursor\s*:\s*none\b/);

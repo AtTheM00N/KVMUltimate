@@ -11,9 +11,9 @@ export function darkModule(code,file){
   code=code.replace(boundary,'function t(){if(typeof window<`u`&&window.innerWidth<=768)return!0;return typeof location');
  }
  if(/HomePage-|totems-|pocket-content|pocket-loader/.test(file))code=code.replace(/#[0-9a-fA-F]{3,8}\b/g,mapColor);
- if(file.endsWith('/totems-6Ag_iF3F.js')){code=code.replace('vec3(0.006, 0.006, 0.008)','vec3(0.0, 0.0, 0.0)').replace('vec3(0.085, 0.062, 0.028)',`vec3(${shaderColor(palette.deepRed)}) * 0.19`).replace('vec3(0.015, 0.020, 0.040)','vec3(0.0, 0.0, 0.0)').replace('vec3(0.20, 0.135, 0.06)',`vec3(${shaderColor(palette.scarlet)}) * 0.33`);}
+ if(file.endsWith('/totems-6Ag_iF3F.js')){code=code.replace('vec3(0.006, 0.006, 0.008)','vec3(0.0, 0.0, 0.0)').replace('vec3(0.085, 0.062, 0.028)',`vec3(${shaderColor(palette.red)}) * 0.19`).replace('vec3(0.015, 0.020, 0.040)','vec3(0.0, 0.0, 0.0)').replace('vec3(0.20, 0.135, 0.06)',`vec3(${shaderColor(palette.red)}) * 0.33`);}
  if(file.endsWith('/HomePage-SelUD7Yz.js')){
-  code=code.replace(/it=T\(`#[a-f0-9]+`\),at=T\(`#[a-f0-9]+`\),ot=T\(`#[a-f0-9]+`\)/,`it=T("${palette.black}"),at=T("${palette.deepRed}"),ot=T("${palette.deepRed}")`);
+  code=code.replace(/it=T\(`#[a-f0-9]+`\),at=T\(`#[a-f0-9]+`\),ot=T\(`#[a-f0-9]+`\)/,`it=T("${palette.black}"),at=T("${palette.red}"),ot=T("${palette.red}")`);
   code="import {KonnectSlideshow,KonnectConnection} from 'grail/konnect-slides.js';\n"+code;
   // The reveal settles into red; collapse reverses it before the deck.
   code=code.replace('let t=lt(.5,.96,e);n.draw','let t=0;n.draw');
@@ -41,7 +41,7 @@ export function mapColor(hex){
  if(Object.values(palette).includes('#'+h.slice(0,6).toLowerCase()))return '#'+h;
  const rgb=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
  const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
- if(rgb[0]>rgb[1]*1.35&&rgb[0]>rgb[2]*1.2)return palette.deepRed+h.slice(6);
+ if(rgb[0]>rgb[1]*1.35&&rgb[0]>rgb[2]*1.2)return palette.red+h.slice(6);
  return (light>220?palette.white:light>150?palette.softGrey:light>65?palette.graphite:palette.black)+h.slice(6);
 }
 export function darkPack(pack){

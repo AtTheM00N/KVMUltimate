@@ -22,8 +22,10 @@ await writeFile(`${root}/palette.css`, `:root {
   --kvm-soft-grey: ${palette.softGrey};
   --kvm-graphite: ${palette.graphite};
   --kvm-dark-graphite: ${palette.darkGraphite};
-  --kvm-scarlet: ${palette.scarlet};
-  --kvm-action-red: ${palette.actionRed};
-  --kvm-deep-red: ${palette.deepRed};
+  --kvm-red: ${palette.red};
+  --kvm-red-rgb: ${palette.red.slice(1).match(/../g).map(hex => parseInt(hex, 16)).join(" ")};
+  --kvm-scarlet: var(--kvm-red);
+  --kvm-action-red: var(--kvm-red);
+  --kvm-deep-red: var(--kvm-red);
 }
 `);
