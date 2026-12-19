@@ -14,6 +14,18 @@ body{font-family:'General Sans',sans-serif;background:var(--kvm-black);color:var
 .brand,.brand-name,.brand-mark{font-family:'Bespoke Stencil',sans-serif} .brand-sub{font-family:'General Sans',sans-serif}
 /* The wordmark and hero retain their original face and sizing. */
 #root h1{font-family:'Bespoke Stencil',sans-serif!important}
+#root .konnect-hero-subtitle {
+  position: absolute;
+  top: calc(100% + clamp(1rem, 1.6vw, 2rem));
+  inset-inline: 0;
+  display: block;
+  color: var(--kvm-white);
+  font: 500 clamp(.875rem, 1.6vw, 1.5rem)/1.2 'General Sans', sans-serif;
+  letter-spacing: .53em;
+  text-indent: .53em;
+  text-align: center;
+  white-space: nowrap;
+}
 #root h2,#root h3,#root em{font-family:'Clash Grotesk',sans-serif!important;font-weight:500!important;letter-spacing:-.035em}
 #root{--font-sans:'General Sans',sans-serif;--font-serif:'Clash Grotesk',sans-serif}
 #root p,#root button,#root nav{font-family:'General Sans',sans-serif}

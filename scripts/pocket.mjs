@@ -138,6 +138,17 @@ for(const f of bundle.files){
  if(/HomePage-|pocket-card-art|pocket-loader|totems-/.test(f.path)){const colors={'#497568':'#242429','#7d6598':palette.red,'#ab7357':'#45454a','#ad8c47':'#242429','#577ea0':'#55555b','#aa748b':palette.red,'#ff6b5e':palette.red,'#5e9cff':'#d6d6d8','#46c98e':'#a3a3ab','#c77dff':palette.red,'#f7c6f7':'#d6d6d8','#ffdcff':'#d6d6d8','#9a5ec2':palette.red,'#f2cdf8':'#d6d6d8','#f3eee4':'#d6d6d8'};for(const [a,b] of Object.entries(colors))code=code.replaceAll(a,b)}
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
  code=code.replace('Zn="Creative direction. Digital presence."','Zn=window.konnectContent?.intro?.heading||"KONNECT"');
+ const headlineStart='(0,W.jsx)(`h1`,{ref:t,className:Q.headline,';
+ const headlineEnd='},`${F}-${pe}`)';
+ const headlineAt=code.indexOf(headlineStart);
+ const headlineTo=code.indexOf(headlineEnd,headlineAt);
+ if(headlineAt<0||headlineTo<0)throw Error('Desktop headline source boundary changed');
+ const headline=code.slice(headlineAt,headlineTo)
+   .replace('"aria-label":Zn,','"aria-label":Zn+" Vision Media",')
+   .replace('children:Zn.split','children:[...Zn.split');
+ code=code.slice(0,headlineAt)+headline
+   +', (0,W.jsx)(`span`,{className:"konnect-hero-subtitle",children:"VISION MEDIA"})]'
+   +code.slice(headlineTo);
  code=code.replace(/chapter:`Chapter \d+`/g,'chapter:``');
  }
  if(f.path.endsWith('/HomePage-SelUD7Yz.js')){
